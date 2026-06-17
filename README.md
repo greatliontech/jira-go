@@ -2,17 +2,18 @@
 
 Idiomatic Go bindings for the **Jira Cloud platform REST API v3**.
 
-The binding code in [`jira/`](jira/) is **generated** from Atlassian's official OpenAPI
-document through an intermediate representation we control, so the surface is Go-idiomatic
-rather than a mechanical transliteration. The generator lives in [`cmd/jiragen`](cmd/jiragen);
-the hand-written runtime lives in [`internal/`](internal/).
+The generated client lives at the **module root** (package `jira`); it is **generated** from
+Atlassian's official OpenAPI document through an intermediate representation we control, so
+the surface is Go-idiomatic rather than a mechanical transliteration. The generator lives in
+[`cmd/jiragen`](cmd/jiragen); the hand-written runtime lives in [`internal/`](internal/);
+public helper packages (e.g. ADF) live under [`pkg/`](pkg/).
 
 Coverage: all 99 API tags — **583 methods**, **1438 types**, **73 auto-pagination iterators**.
 
 ## Install
 
 ```sh
-go get github.com/greatliontech/jira-go/jira
+go get github.com/greatliontech/jira-go
 ```
 
 ## Authentication
@@ -20,7 +21,7 @@ go get github.com/greatliontech/jira-go/jira
 Pair one base-URL option with one auth option:
 
 ```go
-import "github.com/greatliontech/jira-go/jira"
+import "github.com/greatliontech/jira-go"
 
 // API token (Basic auth) against https://your-domain.atlassian.net.
 // Create a token at https://id.atlassian.com/manage-profile/security/api-tokens.
@@ -103,10 +104,10 @@ fmt.Println(issue.Fields) // server-populated fields are a free-form map[string]
 ### Rich text (ADF)
 
 Description and comment bodies use Atlassian Document Format. The spec leaves those fields
-untyped (`any`), so build them with the [`jira/adf`](jira/adf) package:
+untyped (`any`), so build them with the [`pkg/adf`](pkg/adf) package:
 
 ```go
-import "github.com/greatliontech/jira-go/jira/adf"
+import "github.com/greatliontech/jira-go/pkg/adf"
 
 body := adf.Doc(
     adf.Paragraph(

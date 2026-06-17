@@ -290,7 +290,7 @@ endpoints the spec models poorly into idiomatic Go — this is the point of the 
 knowledge the spec lacks rather than reproduce its quirks.
 
 - **Typed ADF (Atlassian Document Format).** Description/comment bodies are untyped in the
-  spec (`any`). The `jira/adf` package builds ADF documents (`adf.Doc`, `adf.Paragraph`,
+  spec (`any`). The `pkg/adf` package builds ADF documents (`adf.Doc`, `adf.Paragraph`,
   marks, …); an `adf.Node` marshals to ADF JSON and drops into any ADF field.
 - **Typed multipart upload.** The multipart body is modeled from its schema: file-array
   bodies become `…(files ...FileUpload)`, object bodies become typed form-field params. The
