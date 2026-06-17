@@ -264,6 +264,9 @@ func (s *Status) GetProjectIssueTypeUsagesForStatusAll(ctx context.Context, stat
 			if resp.IssueTypes.NextPageToken == "" {
 				return
 			}
+			if resp.IssueTypes.NextPageToken == p.NextPageToken {
+				return
+			}
 			p.NextPageToken = resp.IssueTypes.NextPageToken
 		}
 	}
@@ -323,6 +326,9 @@ func (s *Status) GetProjectUsagesForStatusAll(ctx context.Context, statusID stri
 			if resp.Projects.NextPageToken == "" {
 				return
 			}
+			if resp.Projects.NextPageToken == p.NextPageToken {
+				return
+			}
 			p.NextPageToken = resp.Projects.NextPageToken
 		}
 	}
@@ -380,6 +386,9 @@ func (s *Status) GetWorkflowUsagesForStatusAll(ctx context.Context, statusID str
 				return
 			}
 			if resp.Workflows.NextPageToken == "" {
+				return
+			}
+			if resp.Workflows.NextPageToken == p.NextPageToken {
 				return
 			}
 			p.NextPageToken = resp.Workflows.NextPageToken

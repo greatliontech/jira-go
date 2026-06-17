@@ -85,6 +85,9 @@ func (s *Issues) GetBulkChangelogsAll(ctx context.Context, req BulkChangelogRequ
 			if resp.NextPageToken == "" {
 				return
 			}
+			if resp.NextPageToken == req.NextPageToken {
+				return
+			}
 			req.NextPageToken = resp.NextPageToken
 		}
 	}

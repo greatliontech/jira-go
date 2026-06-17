@@ -241,6 +241,40 @@ func (t *Transport) DoStream(ctx context.Context, method, path string, r RawRequ
 	if err != nil {
 		return nil, nil, fmt.Errorf("jira: %s %s: %w", method, path, err)
 	}
+	// Attachment/avatar downloads default to redirect=true: Jira answers 303
+	// with a Location pointing at a pre-signed media-CDN URL that carries the
+	// bytes. Since the client does not auto-follow redirects, follow it here
+	// with an auth-less GET — the URL is self-authorizing and our
+	// Authorization must not be replayed to the media host.
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		loc := resp.Header.Get("Location")
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
+		if loc == "" {
+			return nil, nil, fmt.Errorf("jira: %s %s: redirect with no Location", method, path)
+		}
+		return t.followStream(ctx, loc)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		defer resp.Body.Close()
+		return nil, nil, t.decodeError(resp)
+	}
+	return resp.Body, resp.Header, nil
+}
+
+// followStream issues an auth-less GET to a redirect target (a pre-signed
+// media URL) and returns its body as a stream. Redirects from the media host
+// are followed normally; no Authorization is attached.
+func (t *Transport) followStream(ctx context.Context, loc string) (io.ReadCloser, http.Header, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, loc, nil)
+	if err != nil {
+		return nil, nil, fmt.Errorf("jira: build redirect request: %w", err)
+	}
+	req.Header.Set("User-Agent", t.userAgent)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, nil, fmt.Errorf("jira: follow download redirect: %w", err)
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		defer resp.Body.Close()
 		return nil, nil, t.decodeError(resp)

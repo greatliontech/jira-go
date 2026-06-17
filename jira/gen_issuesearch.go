@@ -145,6 +145,9 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, o
 			if resp.NextPageToken == "" {
 				return
 			}
+			if resp.NextPageToken == p.NextPageToken {
+				return
+			}
 			p.NextPageToken = resp.NextPageToken
 		}
 	}
@@ -194,6 +197,9 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPostAll(ctx context.Contex
 				return
 			}
 			if resp.NextPageToken == "" {
+				return
+			}
+			if resp.NextPageToken == req.NextPageToken {
 				return
 			}
 			req.NextPageToken = resp.NextPageToken

@@ -479,6 +479,9 @@ func (s *WorkflowSchemes) GetProjectUsagesForWorkflowSchemeAll(ctx context.Conte
 			if resp.Projects.NextPageToken == "" {
 				return
 			}
+			if resp.Projects.NextPageToken == p.NextPageToken {
+				return
+			}
 			p.NextPageToken = resp.Projects.NextPageToken
 		}
 	}
