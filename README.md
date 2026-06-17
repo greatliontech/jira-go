@@ -117,6 +117,7 @@ type Issue struct {
     Project  string                  `jira:"project,key"`        // ⇄ {"key":"PROJ"}
     Points   float64                 `jira:"customfield_10016"`
     Assignee fields.Optional[string] `jira:"assignee,accountId"` // set / clear / leave
+    Rest     map[string]any          `jira:",remain"`            // catch-all for everything else
 }
 
 var iss Issue

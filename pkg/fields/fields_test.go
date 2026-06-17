@@ -191,6 +191,96 @@ func TestSliceOfNestedStruct(t *testing.T) {
 	}
 }
 
+type withRemain struct {
+	Summary string         `jira:"summary"`
+	Points  float64        `jira:"customfield_10016,omitempty"`
+	Rest    map[string]any `jira:",remain"`
+}
+
+func TestRemainUnmarshal(t *testing.T) {
+	m := map[string]any{
+		"summary":           "Hi",
+		"customfield_10016": float64(5),
+		"customfield_99999": "extra",
+		"labels":            []any{"a", "b"},
+	}
+	var w withRemain
+	if err := Unmarshal(m, &w); err != nil {
+		t.Fatal(err)
+	}
+	if w.Summary != "Hi" || w.Points != 5 {
+		t.Errorf("declared = %q, %v", w.Summary, w.Points)
+	}
+	if len(w.Rest) != 2 || w.Rest["customfield_99999"] != "extra" {
+		t.Errorf("remain = %v", w.Rest)
+	}
+	if _, ok := w.Rest["summary"]; ok {
+		t.Error("declared field leaked into remain")
+	}
+}
+
+func TestRemainMarshal(t *testing.T) {
+	out, err := Marshal(withRemain{
+		Summary: "Hi",
+		Rest:    map[string]any{"customfield_99999": "x", "summary": "should-not-win"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out["summary"] != "Hi" { // declared wins over the remain entry
+		t.Errorf("summary = %v, want declared to win", out["summary"])
+	}
+	if out["customfield_99999"] != "x" {
+		t.Errorf("remain entry missing: %v", out)
+	}
+}
+
+func TestRemainRoundTrip(t *testing.T) {
+	m := map[string]any{"summary": "Hi", "customfield_99999": "x", "other": float64(3)}
+	var w withRemain
+	if err := Unmarshal(m, &w); err != nil {
+		t.Fatal(err)
+	}
+	out, err := Marshal(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(out, m) {
+		t.Errorf("round-trip:\n got: %v\nwant: %v", out, m)
+	}
+}
+
+func TestRemainRawMessageElem(t *testing.T) {
+	type s struct {
+		Summary string                     `jira:"summary"`
+		Rest    map[string]json.RawMessage `jira:",remain"`
+	}
+	var v s
+	if err := Unmarshal(map[string]any{
+		"summary":           "Hi",
+		"customfield_10001": map[string]any{"value": "Opt"},
+	}, &v); err != nil {
+		t.Fatal(err)
+	}
+	if string(v.Rest["customfield_10001"]) != `{"value":"Opt"}` {
+		t.Errorf("raw remain = %s", v.Rest["customfield_10001"])
+	}
+}
+
+func TestRemainMultipleError(t *testing.T) {
+	type bad struct {
+		A map[string]any `jira:",remain"`
+		B map[string]any `jira:",remain"`
+	}
+	if _, err := Marshal(bad{}); err == nil {
+		t.Error("Marshal: multiple ,remain should error")
+	}
+	var b bad
+	if err := Unmarshal(map[string]any{}, &b); err == nil {
+		t.Error("Unmarshal: multiple ,remain should error")
+	}
+}
+
 func TestErrors(t *testing.T) {
 	if _, err := Marshal(42); err == nil {
 		t.Error("Marshal(non-struct) should error")

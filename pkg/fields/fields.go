@@ -26,6 +26,13 @@
 // other type is round-tripped whole (so a field's own json codec — DateTime,
 // ADF, unions — is honored). Use [Optional] for three-state update values.
 //
+// A single map field tagged `jira:",remain"` is a catch-all: on Unmarshal it
+// receives every key no declared field claimed; on Marshal its entries are
+// merged into the output, with declared fields winning any collision. It is a
+// capture-all-on-read / set-extra-on-write tool — re-marshaling a struct that
+// captured a full issue would send every captured field back, including
+// read-only ones, so don't blindly round-trip a read into an update.
+//
 // Scope: the codec targets the `fields` (set-value) shape. Clearing a field to
 // null uses [Optional] (or a raw fields["x"]=nil); incremental edits use the
 // separate IssueUpdateDetails.Update map. Deeply irregular shapes fall back to
@@ -61,13 +68,22 @@ func Marshal(src any) (map[string]any, error) {
 	}
 	rt := rv.Type()
 	out := map[string]any{}
+	var remain reflect.Value
+	haveRemain := false
 	for i := 0; i < rt.NumField(); i++ {
 		sf := rt.Field(i)
 		if sf.PkgPath != "" { // unexported
 			continue
 		}
-		key, wrapKey, omitempty, ok := parseTag(sf)
+		key, wrapKey, omitempty, isRemain, ok := parseTag(sf)
 		if !ok {
+			continue
+		}
+		if isRemain {
+			if haveRemain {
+				return nil, errors.New("fields: multiple ,remain fields")
+			}
+			haveRemain, remain = true, rv.Field(i)
 			continue
 		}
 		fv := rv.Field(i)
@@ -96,7 +112,29 @@ func Marshal(src any) (map[string]any, error) {
 		}
 		out[key] = enc
 	}
+	if haveRemain {
+		if err := mergeRemain(out, remain); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
+}
+
+// mergeRemain merges a ,remain map's entries into out, leaving keys already
+// set by a declared field untouched (declared wins).
+func mergeRemain(out map[string]any, remain reflect.Value) error {
+	if remain.Kind() != reflect.Map || remain.Type().Key().Kind() != reflect.String {
+		return fmt.Errorf("fields: ,remain field must be a map[string]T, got %s", remain.Type())
+	}
+	iter := remain.MapRange()
+	for iter.Next() {
+		k := iter.Key().String()
+		if _, exists := out[k]; exists {
+			continue
+		}
+		out[k] = iter.Value().Interface()
+	}
+	return nil
 }
 
 // Unmarshal decodes a field map into the `jira:`-tagged fields of the struct
@@ -112,15 +150,26 @@ func Unmarshal(m map[string]any, dst any) error {
 		return fmt.Errorf("fields: Unmarshal requires a pointer to a struct, got pointer to %s", rv.Kind())
 	}
 	rt := rv.Type()
+	claimed := map[string]bool{}
+	var remain reflect.Value
+	haveRemain := false
 	for i := 0; i < rt.NumField(); i++ {
 		sf := rt.Field(i)
 		if sf.PkgPath != "" {
 			continue
 		}
-		key, wrapKey, _, ok := parseTag(sf)
+		key, wrapKey, _, isRemain, ok := parseTag(sf)
 		if !ok {
 			continue
 		}
+		if isRemain {
+			if haveRemain {
+				return errors.New("fields: multiple ,remain fields")
+			}
+			haveRemain, remain = true, rv.Field(i)
+			continue
+		}
+		claimed[key] = true
 		raw, present := m[key]
 		fp := rv.Field(i).Addr()
 		if u, ok := fp.Interface().(fieldUnmarshaler); ok { // Optional[T]
@@ -152,6 +201,47 @@ func Unmarshal(m map[string]any, dst any) error {
 			return fmt.Errorf("fields: %q: %w", key, err)
 		}
 	}
+	if haveRemain {
+		if err := fillRemain(remain, m, claimed); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fillRemain collects every map key not claimed by a declared field into the
+// ,remain map, decoding each value into the map's element type (a map[string]
+// any element is assigned directly).
+func fillRemain(remain reflect.Value, m map[string]any, claimed map[string]bool) error {
+	rt := remain.Type()
+	if rt.Kind() != reflect.Map || rt.Key().Kind() != reflect.String {
+		return fmt.Errorf("fields: ,remain field must be a map[string]T, got %s", rt)
+	}
+	elem := rt.Elem()
+	out := reflect.MakeMap(rt)
+	for k, v := range m {
+		if claimed[k] {
+			continue
+		}
+		if elem.Kind() == reflect.Interface {
+			if v == nil {
+				out.SetMapIndex(reflect.ValueOf(k), reflect.Zero(elem))
+			} else {
+				out.SetMapIndex(reflect.ValueOf(k), reflect.ValueOf(v))
+			}
+			continue
+		}
+		b, err := json.Marshal(v)
+		if err != nil {
+			return fmt.Errorf("fields: remain %q: %w", k, err)
+		}
+		ev := reflect.New(elem)
+		if err := json.Unmarshal(b, ev.Interface()); err != nil {
+			return fmt.Errorf("fields: remain %q: %w", k, err)
+		}
+		out.SetMapIndex(reflect.ValueOf(k), ev.Elem())
+	}
+	remain.Set(out)
 	return nil
 }
 
@@ -277,27 +367,33 @@ func hasTags(t reflect.Type) bool {
 	return false
 }
 
-// parseTag splits a `jira:"id[,wrapKey][,omitempty]"` tag. The first
-// non-omitempty option is the wrap key.
-func parseTag(sf reflect.StructField) (key, wrapKey string, omitempty, ok bool) {
+// parseTag splits a `jira:"id[,wrapKey][,omitempty]"` tag. The first option
+// that is neither "omitempty" nor "remain" is the wrap key. The "remain"
+// option marks a catch-all map field; its id and wrap key are irrelevant.
+func parseTag(sf reflect.StructField) (key, wrapKey string, omitempty, remain, ok bool) {
 	tag, found := sf.Tag.Lookup(tagName)
 	if !found || tag == "-" {
-		return "", "", false, false
+		return "", "", false, false, false
 	}
 	parts := strings.Split(tag, ",")
 	key = parts[0]
-	if key == "" {
-		return "", "", false, false
-	}
 	for _, p := range parts[1:] {
 		switch {
 		case p == "omitempty":
 			omitempty = true
+		case p == "remain":
+			remain = true
 		case p == "":
 			// ignore
 		case wrapKey == "":
 			wrapKey = p
 		}
 	}
-	return key, wrapKey, omitempty, true
+	if remain {
+		return "", "", false, true, true
+	}
+	if key == "" {
+		return "", "", false, false, false
+	}
+	return key, wrapKey, omitempty, false, true
 }
