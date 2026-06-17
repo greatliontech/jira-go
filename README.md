@@ -137,14 +137,21 @@ if apiErr, ok := jira.AsAPIError(err); ok {
 }
 ```
 
-### Dates
+### Dates and durations
 
 Jira timestamps are not RFC 3339 (the timezone offset has no colon), so date-time fields use
 `jira.DateTime` (and `jira.Date` for date-only), both embedding `time.Time`:
 
 ```go
-due := jira.DateTime{Time: time.Now().Add(48 * time.Hour)}
-fmt.Println(issue.Fields) // server-populated fields are a free-form map[string]any
+due := jira.NewDate(time.Now().AddDate(0, 0, 7)) // also jira.NewDateTime(t) / DateTime{Time: t}
+```
+
+Time-tracking durations (`"2w 3d 4h"`) depend on the instance's hours-per-day and
+days-per-week settings, so the converters take them explicitly:
+
+```go
+secs, _ := jira.ParseDuration("2d 4h", jira.DefaultHoursPerDay, jira.DefaultDaysPerWeek)
+str := jira.FormatDuration(7200, jira.DefaultHoursPerDay, jira.DefaultDaysPerWeek) // "2h"
 ```
 
 ### Rich text (ADF)
