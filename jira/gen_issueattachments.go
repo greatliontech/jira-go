@@ -3,10 +3,12 @@
 package jira
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 
@@ -364,13 +366,27 @@ func (s *IssueAttachments) ExpandAttachmentForMachines(ctx context.Context, id s
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueAttachments) AddAttachment(ctx context.Context, issueIDOrKey string, body io.Reader, contentType string) ([]Attachment, error) {
+func (s *IssueAttachments) AddAttachment(ctx context.Context, issueIDOrKey string, files ...FileUpload) ([]Attachment, error) {
 	if issueIDOrKey == "" {
 		return nil, errors.New("jira: issueIdOrKey is required")
 	}
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	for _, f := range files {
+		pw, err := mw.CreateFormFile("file", f.Name)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := io.Copy(pw, f.Content); err != nil {
+			return nil, err
+		}
+	}
+	if err := mw.Close(); err != nil {
+		return nil, err
+	}
 	r := transport.RawRequest{
-		RawBody:     body,
-		ContentType: contentType,
+		RawBody:     &buf,
+		ContentType: mw.FormDataContentType(),
 	}
 	r.Headers = http.Header{}
 	r.Headers.Set("X-Atlassian-Token", "no-check")

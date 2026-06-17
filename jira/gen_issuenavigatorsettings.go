@@ -3,8 +3,9 @@
 package jira
 
 import (
+	"bytes"
 	"context"
-	"io"
+	"mime/multipart"
 	"net/http"
 
 	"github.com/greatliontech/jira-go/internal/transport"
@@ -45,10 +46,20 @@ func (s *IssueNavigatorSettings) GetIssueNavigatorDefaultColumns(ctx context.Con
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueNavigatorSettings) SetIssueNavigatorDefaultColumns(ctx context.Context, body io.Reader, contentType string) error {
+func (s *IssueNavigatorSettings) SetIssueNavigatorDefaultColumns(ctx context.Context, columns ...string) error {
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	for _, v := range columns {
+		if err := mw.WriteField("columns", v); err != nil {
+			return err
+		}
+	}
+	if err := mw.Close(); err != nil {
+		return err
+	}
 	r := transport.RawRequest{
-		RawBody:     body,
-		ContentType: contentType,
+		RawBody:     &buf,
+		ContentType: mw.FormDataContentType(),
 	}
 	r.Headers = http.Header{}
 	r.Headers.Set("X-Atlassian-Token", "no-check")

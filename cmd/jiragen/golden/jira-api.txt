@@ -1175,7 +1175,7 @@ func (*Groups) RemoveUserFromGroup(ctx context.Context, opts *RemoveUserFromGrou
 func (*HistoryMetadata) UnmarshalJSON(data []byte) error
 func (*HistoryMetadataParticipant) UnmarshalJSON(data []byte) error
 func (*Icon) UnmarshalJSON(data []byte) error
-func (*IssueAttachments) AddAttachment(ctx context.Context, issueIDOrKey string, body io.Reader, contentType string) ([]Attachment, error)
+func (*IssueAttachments) AddAttachment(ctx context.Context, issueIDOrKey string, files ...FileUpload) ([]Attachment, error)
 func (*IssueAttachments) ExpandAttachmentForHumans(ctx context.Context, id string) (*AttachmentArchiveMetadataReadable, error)
 func (*IssueAttachments) ExpandAttachmentForMachines(ctx context.Context, id string) (*AttachmentArchiveImpl, error)
 func (*IssueAttachments) GetAttachment(ctx context.Context, id string) (*AttachmentMetadata, error)
@@ -1270,7 +1270,7 @@ func (*IssueLinks) DeleteIssueLink(ctx context.Context, linkID string) error
 func (*IssueLinks) GetIssueLink(ctx context.Context, linkID string) (*IssueLink, error)
 func (*IssueLinks) LinkIssues(ctx context.Context, req LinkIssueRequestJSONBean) (any, error)
 func (*IssueNavigatorSettings) GetIssueNavigatorDefaultColumns(ctx context.Context) ([]ColumnItem, error)
-func (*IssueNavigatorSettings) SetIssueNavigatorDefaultColumns(ctx context.Context, body io.Reader, contentType string) error
+func (*IssueNavigatorSettings) SetIssueNavigatorDefaultColumns(ctx context.Context, columns ...string) error
 func (*IssueNotificationSchemes) AddNotifications(ctx context.Context, id string, req AddNotificationsDetails) error
 func (*IssueNotificationSchemes) CreateNotificationScheme(ctx context.Context, req CreateNotificationSchemeDetails) (*NotificationSchemeID, error)
 func (*IssueNotificationSchemes) DeleteNotificationScheme(ctx context.Context, notificationSchemeID string) error
@@ -1735,7 +1735,7 @@ func (*Users) GetUserEmailBulk(ctx context.Context, opts *GetUserEmailBulkParams
 func (*Users) GetUserGroups(ctx context.Context, opts *GetUserGroupsParams) ([]GroupName, error)
 func (*Users) RemoveUser(ctx context.Context, opts *RemoveUserParams) error
 func (*Users) ResetUserColumns(ctx context.Context, opts *ResetUserColumnsParams) error
-func (*Users) SetUserColumns(ctx context.Context, body io.Reader, contentType string, opts *SetUserColumnsParams) (any, error)
+func (*Users) SetUserColumns(ctx context.Context, columns []string, opts *SetUserColumnsParams) (any, error)
 func (*VersionApprover) UnmarshalJSON(data []byte) error
 func (*VersionApproverInput) UnmarshalJSON(data []byte) error
 func (*VersionIssuesStatus) UnmarshalJSON(data []byte) error

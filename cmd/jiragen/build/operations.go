@@ -232,6 +232,7 @@ func (b *Builder) applyRequestBody(m *ir.Method, op *openapi3.Operation) {
 		b.jsonBody(m, content["application/json-patch+json"], "application/json-patch+json")
 	case content["multipart/form-data"] != nil:
 		m.HTTPCall.BodyKind = ir.BodyMultipart
+		m.HTTPCall.MultipartParts = b.multipartParts(content["multipart/form-data"])
 	case content["text/plain"] != nil:
 		m.BodyParam = &ir.Param{Name: "body", Type: ir.Prim("io.Reader", "io")}
 		m.HTTPCall.BodyKind = ir.BodyRawStream
@@ -266,13 +267,91 @@ func (b *Builder) jsonBody(m *ir.Method, mt *openapi3.MediaType, contentType str
 	m.HTTPCall.BodyContentType = contentType // empty = application/json
 }
 
-// Multipart note: Jira types multipart/form-data bodies as []MultipartFile
-// (a leaked server type) or column-array structs that do not map to an
-// idiomatic encoder. The generated method therefore takes a pre-built
-// multipart body — (body io.Reader, contentType string) — and the emitter
-// sends it via DoRaw with X-Atlassian-Token: no-check. BodyParam is left
-// nil; emit synthesizes the body+contentType parameters from BodyMultipart.
-// (An idiomatic file-upload helper is a future refinement.)
+// multipartParts models a multipart/form-data body as typed parts the
+// emitter turns into method parameters and a multipart-writer body.
+//
+// Two shapes occur in Jira:
+//   - An array of the leaked MultipartFile abstraction (addAttachment) — a
+//     file upload. The wire field name is not in the schema; Jira's
+//     convention is "file". Rendered as files ...FileUpload.
+//   - An object of scalar/array properties (the column endpoints:
+//     {columns: []string}) — plain form fields. Each property is a part
+//     named by its key, rendered as a typed parameter.
+//
+// A binary-typed property becomes a file part; everything else a field part.
+func (b *Builder) multipartParts(mt *openapi3.MediaType) []ir.MultipartPart {
+	if mt == nil || mt.Schema == nil || mt.Schema.Value == nil {
+		return []ir.MultipartPart{fileUploadPart()}
+	}
+	s := mt.Schema.Value
+	if isArray(s) {
+		return []ir.MultipartPart{fileUploadPart()}
+	}
+	if isObjectLike(s) && len(s.Properties) > 0 {
+		names := make([]string, 0, len(s.Properties))
+		for name := range s.Properties {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		parts := make([]ir.MultipartPart, 0, len(names))
+		for _, name := range names {
+			parts = append(parts, b.multipartFieldPart(name, s.Properties[name]))
+		}
+		return parts
+	}
+	return []ir.MultipartPart{fileUploadPart()}
+}
+
+// fileUploadPart is the default file-array part (wire field "file").
+func fileUploadPart() ir.MultipartPart {
+	return ir.MultipartPart{FieldName: "file", ParamName: "files", Kind: ir.MultipartFile, Repeated: true}
+}
+
+func (b *Builder) multipartFieldPart(name string, ref *openapi3.SchemaRef) ir.MultipartPart {
+	part := ir.MultipartPart{FieldName: name, ParamName: names.ParamName(name)}
+	prop := ref.Value
+	switch {
+	case prop != nil && isBinarySchema(prop):
+		part.Kind = ir.MultipartFile
+		part.ParamName = "files"
+		part.Repeated = isArray(prop)
+	case prop != nil && isArray(prop):
+		part.Kind = ir.MultipartField
+		part.Repeated = true
+		part.ElemType = b.multipartElemType(prop.Items)
+	default:
+		part.Kind = ir.MultipartField
+		part.ElemType = ir.Prim("string")
+	}
+	return part
+}
+
+// multipartElemType resolves an array element to a scalar Go type, defaulting
+// to string (multipart field values are written as strings).
+func (b *Builder) multipartElemType(items *openapi3.SchemaRef) *ir.Type {
+	if items != nil {
+		if t := b.resolveType(items, Context{Parent: "multipart", Field: "item"}); t != nil && t.Kind == ir.KindPrim {
+			return t
+		}
+	}
+	return ir.Prim("string")
+}
+
+// isBinarySchema reports whether a schema (or its array element) is a binary
+// string — i.e. a file part rather than a text field.
+func isBinarySchema(s *openapi3.Schema) bool {
+	if s == nil {
+		return false
+	}
+	if schemaTypeIs(s, "string") && (s.Format == "binary" || s.Format == "byte") {
+		return true
+	}
+	if isArray(s) && s.Items != nil && s.Items.Value != nil {
+		it := s.Items.Value
+		return schemaTypeIs(it, "string") && (it.Format == "binary" || it.Format == "byte")
+	}
+	return false
+}
 
 // applyResponse scans 2xx responses and models the first with content.
 // 204 (and any 2xx without content) is an error-only method; non-JSON

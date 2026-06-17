@@ -57,9 +57,7 @@ func methodParamList(m *ir.Method) string {
 		parts = append(parts, p.Name+" "+p.Type.GoExpr())
 	}
 	if m.HTTPCall.BodyKind == ir.BodyMultipart {
-		// Multipart bodies are caller-built: pass the encoded body + its
-		// content-type (boundary).
-		parts = append(parts, "body io.Reader", "contentType string")
+		parts = append(parts, multipartParams(m)...)
 	} else if m.BodyParam != nil {
 		parts = append(parts, m.BodyParam.Name+" "+m.BodyParam.Type.GoExpr())
 	}
@@ -235,7 +233,70 @@ func writeJSONHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
 	}
 }
 
+// multipartParams renders the typed method parameters for a multipart body.
+// A single part with nothing after it (no opts) becomes variadic; otherwise
+// a repeated part is a slice.
+func multipartParams(m *ir.Method) []string {
+	mps := m.HTTPCall.MultipartParts
+	out := make([]string, 0, len(mps))
+	canVariadic := len(mps) == 1 && m.OptsParam == nil
+	for _, p := range mps {
+		base := "FileUpload"
+		if p.Kind == ir.MultipartField {
+			base = "string"
+			if p.ElemType != nil {
+				base = p.ElemType.GoExpr()
+			}
+		}
+		switch {
+		case p.Repeated && canVariadic:
+			out = append(out, p.ParamName+" ..."+base)
+		case p.Repeated:
+			out = append(out, p.ParamName+" []"+base)
+		default:
+			out = append(out, p.ParamName+" "+base)
+		}
+	}
+	return out
+}
+
+// writeMultipartBuild emits the multipart-writer body (into buf via mw) for a
+// BodyMultipart call, before the RawRequest is assembled.
+func writeMultipartBuild(w *fileWriter, m *ir.Method) {
+	zero := zeroForReturn(m)
+	w.write("\tvar buf bytes.Buffer\n")
+	w.write("\tmw := multipart.NewWriter(&buf)\n")
+	for _, p := range m.HTTPCall.MultipartParts {
+		switch p.Kind {
+		case ir.MultipartFile:
+			if p.Repeated {
+				w.printf("\tfor _, f := range %s {\n", p.ParamName)
+				w.printf("\t\tpw, err := mw.CreateFormFile(%q, f.Name)\n", p.FieldName)
+				w.printf("\t\tif err != nil {\n\t\t\treturn %serr\n\t\t}\n", zero)
+				w.printf("\t\tif _, err := io.Copy(pw, f.Content); err != nil {\n\t\t\treturn %serr\n\t\t}\n", zero)
+				w.write("\t}\n")
+			} else {
+				w.printf("\tpw, err := mw.CreateFormFile(%q, %s.Name)\n", p.FieldName, p.ParamName)
+				w.printf("\tif err != nil {\n\t\treturn %serr\n\t}\n", zero)
+				w.printf("\tif _, err := io.Copy(pw, %s.Content); err != nil {\n\t\treturn %serr\n\t}\n", p.ParamName, zero)
+			}
+		case ir.MultipartField:
+			if p.Repeated {
+				w.printf("\tfor _, v := range %s {\n", p.ParamName)
+				w.printf("\t\tif err := mw.WriteField(%q, %s); err != nil {\n\t\t\treturn %serr\n\t\t}\n", p.FieldName, queryStringify(p.ElemType, "v"), zero)
+				w.write("\t}\n")
+			} else {
+				w.printf("\tif err := mw.WriteField(%q, %s); err != nil {\n\t\treturn %serr\n\t}\n", p.FieldName, queryStringify(p.ElemType, p.ParamName), zero)
+			}
+		}
+	}
+	w.printf("\tif err := mw.Close(); err != nil {\n\t\treturn %serr\n\t}\n", zero)
+}
+
 func writeRawHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
+	if m.HTTPCall.BodyKind == ir.BodyMultipart {
+		writeMultipartBuild(w, m)
+	}
 	w.write("\tr := transport.RawRequest{\n")
 	switch m.HTTPCall.BodyKind {
 	case ir.BodyJSON:
@@ -255,8 +316,8 @@ func writeRawHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
 			w.printf("\t\tContentType: %q,\n", ct)
 		}
 	case ir.BodyMultipart:
-		w.write("\t\tRawBody: body,\n")
-		w.write("\t\tContentType: contentType,\n")
+		w.write("\t\tRawBody: &buf,\n")
+		w.write("\t\tContentType: mw.FormDataContentType(),\n")
 	}
 	if m.HTTPCall.Accept != "" {
 		w.printf("\t\tAccept: %q,\n", m.HTTPCall.Accept)

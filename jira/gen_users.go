@@ -3,11 +3,12 @@
 package jira
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"iter"
+	"mime/multipart"
 	"net/http"
 
 	"github.com/greatliontech/jira-go/internal/transport"
@@ -209,14 +210,24 @@ func (s *Users) GetUserDefaultColumns(ctx context.Context, opts *GetUserDefaultC
 //   - Permission to access Jira, to set the calling user's columns.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *Users) SetUserColumns(ctx context.Context, body io.Reader, contentType string, opts *SetUserColumnsParams) (any, error) {
+func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetUserColumnsParams) (any, error) {
 	path := "rest/api/3/user/columns"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	for _, v := range columns {
+		if err := mw.WriteField("columns", v); err != nil {
+			return nil, err
+		}
+	}
+	if err := mw.Close(); err != nil {
+		return nil, err
+	}
 	r := transport.RawRequest{
-		RawBody:     body,
-		ContentType: contentType,
+		RawBody:     &buf,
+		ContentType: mw.FormDataContentType(),
 	}
 	r.Headers = http.Header{}
 	r.Headers.Set("X-Atlassian-Token", "no-check")

@@ -115,6 +115,27 @@ type HTTPCall struct {
 	RespKind RespKind
 	RespType *Type  // target type for JSON decode; nil for RespNone / RespRawBytes
 	Accept   string // Accept header override; empty = application/json
+
+	// MultipartParts describes the typed parts of a multipart/form-data
+	// body (BodyMultipart). Empty for non-multipart calls.
+	MultipartParts []MultipartPart
+}
+
+// MultipartKind classifies a multipart/form-data part.
+type MultipartKind int
+
+const (
+	MultipartFile  MultipartKind = iota // a file part (multipart CreateFormFile)
+	MultipartField                      // a plain form field (multipart WriteField)
+)
+
+// MultipartPart is one typed part of a multipart/form-data request body.
+type MultipartPart struct {
+	FieldName string        // wire field name, e.g. "file" or "columns"
+	ParamName string        // Go parameter name, e.g. "files" or "columns"
+	Kind      MultipartKind // file vs plain field
+	Repeated  bool          // the part accepts multiple values (a spec array)
+	ElemType  *Type         // field parts: the scalar Go type written (e.g. string)
 }
 
 // PaginationShape classifies how the iterator advances.
