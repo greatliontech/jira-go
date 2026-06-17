@@ -316,9 +316,32 @@ func (b *Builder) applyResponse(m *ir.Method, op *openapi3.Operation) {
 			return
 		}
 	}
-	// No 2xx carries modelable content (only 204, only a 3xx redirect, or
-	// the override declined): error-only.
+	// A 3xx-only success (no modelable 2xx body) is an async operation: Jira
+	// returns 303 See Other with a Location pointing at the task-status
+	// resource. Model it as returning a pollable *AsyncTask rather than
+	// discarding the redirect.
+	if hasRedirectSuccess(op) {
+		m.Returns = ir.Prim("AsyncTask")
+		m.HTTPCall.RespKind = ir.RespAsyncLocation
+		return
+	}
+	// No 2xx carries modelable content (only 204 or the override declined):
+	// error-only.
 	m.HTTPCall.RespKind = ir.RespNone
+}
+
+// hasRedirectSuccess reports whether op declares a 3xx response (and no
+// success it could be modeled from was found earlier) — the async-task shape.
+func hasRedirectSuccess(op *openapi3.Operation) bool {
+	if op.Responses == nil {
+		return false
+	}
+	for _, code := range []string{"301", "302", "303", "307", "308"} {
+		if rr := op.Responses.Value(code); rr != nil {
+			return true
+		}
+	}
+	return false
 }
 
 func (b *Builder) applyJSONResponse(m *ir.Method, op *openapi3.Operation, mt *openapi3.MediaType) {

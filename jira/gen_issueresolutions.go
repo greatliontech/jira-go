@@ -180,19 +180,24 @@ func (s *IssueResolutions) UpdateResolution(ctx context.Context, id string, req 
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueResolutions) DeleteResolution(ctx context.Context, id string, opts *DeleteResolutionParams) error {
+func (s *IssueResolutions) DeleteResolution(ctx context.Context, id string, opts *DeleteResolutionParams) (*AsyncTask, error) {
 	if id == "" {
-		return errors.New("jira: id is required")
+		return nil, errors.New("jira: id is required")
 	}
 	if opts == nil {
-		return errors.New("jira: DeleteResolutionParams is required")
+		return nil, errors.New("jira: DeleteResolutionParams is required")
 	}
 	if opts.ReplaceWith == "" {
-		return errors.New("jira: DeleteResolutionParams.replaceWith is required")
+		return nil, errors.New("jira: DeleteResolutionParams.replaceWith is required")
 	}
 	path := "rest/api/3/resolution/" + url.PathEscape(id)
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	return s.t.Do(ctx, http.MethodDelete, path, nil, nil)
+	r := transport.RawRequest{}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodDelete, path, r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }

@@ -277,11 +277,16 @@ func (s *IssueFields) GetFieldProjectAssociationsAll(ctx context.Context, fieldI
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueFields) DeleteCustomField(ctx context.Context, id string) error {
+func (s *IssueFields) DeleteCustomField(ctx context.Context, id string) (*AsyncTask, error) {
 	if id == "" {
-		return errors.New("jira: id is required")
+		return nil, errors.New("jira: id is required")
 	}
-	return s.t.Do(ctx, http.MethodDelete, "rest/api/3/field/"+url.PathEscape(id), nil, nil)
+	r := transport.RawRequest{}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodDelete, "rest/api/3/field/"+url.PathEscape(id), r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // RestoreCustomField restore custom field from trash

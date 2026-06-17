@@ -197,13 +197,18 @@ func (s *IssueCustomFieldOptions) DeleteCustomFieldOption(ctx context.Context, f
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueCustomFieldOptions) ReplaceCustomFieldOption(ctx context.Context, fieldID string, optionID int64, contextID int64, opts *ReplaceCustomFieldOptionParams) error {
+func (s *IssueCustomFieldOptions) ReplaceCustomFieldOption(ctx context.Context, fieldID string, optionID int64, contextID int64, opts *ReplaceCustomFieldOptionParams) (*AsyncTask, error) {
 	if fieldID == "" {
-		return errors.New("jira: fieldId is required")
+		return nil, errors.New("jira: fieldId is required")
 	}
 	path := "rest/api/3/field/" + url.PathEscape(fieldID) + "/context/" + strconv.FormatInt(int64(contextID), 10) + "/option/" + strconv.FormatInt(int64(optionID), 10) + "/issue"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	return s.t.Do(ctx, http.MethodDelete, path, nil, nil)
+	r := transport.RawRequest{}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodDelete, path, r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }

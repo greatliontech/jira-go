@@ -89,6 +89,15 @@ func New(cfg Config) (*Transport, error) {
 	if hc == nil {
 		hc = &http.Client{Timeout: DefaultHTTPTimeout}
 	}
+	// Don't auto-follow redirects: a REST API legitimately redirects only on
+	// async 303s (surfaced via DoLocation), and silently following one can
+	// replay the Authorization header to another origin. Respect a policy the
+	// caller set on their own client.
+	if hc.CheckRedirect == nil {
+		hc.CheckRedirect = func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}
+	}
 	ua := cfg.UserAgent
 	if ua == "" {
 		ua = defaultUserAgent
@@ -237,6 +246,27 @@ func (t *Transport) DoStream(ctx context.Context, method, path string, r RawRequ
 		return nil, nil, t.decodeError(resp)
 	}
 	return resp.Body, resp.Header, nil
+}
+
+// DoLocation performs a request whose success is a 3xx redirect (Jira's
+// async-task pattern) and returns the Location header rather than following
+// it. A 2xx or 3xx status is success; 4xx/5xx are *[core.APIError]. The
+// response body is drained and discarded.
+func (t *Transport) DoLocation(ctx context.Context, method, path string, r RawRequest) (string, http.Header, error) {
+	build, err := t.rawBuilder(ctx, method, path, r)
+	if err != nil {
+		return "", nil, err
+	}
+	resp, err := t.dispatch(ctx, build)
+	if err != nil {
+		return "", nil, fmt.Errorf("jira: %s %s: %w", method, path, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 400 {
+		return "", nil, t.decodeError(resp)
+	}
+	_, _ = io.Copy(io.Discard, t.limit(resp.Body))
+	return resp.Header.Get("Location"), resp.Header, nil
 }
 
 // rawBuilder validates r, materialises any io.Reader body into memory (so

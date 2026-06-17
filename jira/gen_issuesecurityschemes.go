@@ -254,14 +254,21 @@ func (s *IssueSecuritySchemes) SearchProjectsUsingSecuritySchemesAll(ctx context
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueSecuritySchemes) AssociateSchemesToProjects(ctx context.Context, req AssociateSecuritySchemeWithProjectDetails) error {
+func (s *IssueSecuritySchemes) AssociateSchemesToProjects(ctx context.Context, req AssociateSecuritySchemeWithProjectDetails) (*AsyncTask, error) {
 	if req.ProjectID == "" {
-		return errors.New("jira: AssociateSecuritySchemeWithProjectDetails.projectId is required")
+		return nil, errors.New("jira: AssociateSecuritySchemeWithProjectDetails.projectId is required")
 	}
 	if req.SchemeID == "" {
-		return errors.New("jira: AssociateSecuritySchemeWithProjectDetails.schemeId is required")
+		return nil, errors.New("jira: AssociateSecuritySchemeWithProjectDetails.schemeId is required")
 	}
-	return s.t.Do(ctx, http.MethodPut, "rest/api/3/issuesecurityschemes/project", req, nil)
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPut, "rest/api/3/issuesecurityschemes/project", r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // SearchSecuritySchemes search issue security schemes
@@ -422,18 +429,23 @@ func (s *IssueSecuritySchemes) UpdateSecurityLevel(ctx context.Context, schemeID
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueSecuritySchemes) RemoveLevel(ctx context.Context, schemeID string, levelID string, opts *RemoveLevelParams) error {
+func (s *IssueSecuritySchemes) RemoveLevel(ctx context.Context, schemeID string, levelID string, opts *RemoveLevelParams) (*AsyncTask, error) {
 	if schemeID == "" {
-		return errors.New("jira: schemeId is required")
+		return nil, errors.New("jira: schemeId is required")
 	}
 	if levelID == "" {
-		return errors.New("jira: levelId is required")
+		return nil, errors.New("jira: levelId is required")
 	}
 	path := "rest/api/3/issuesecurityschemes/" + url.PathEscape(schemeID) + "/level/" + url.PathEscape(levelID)
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	return s.t.Do(ctx, http.MethodDelete, path, nil, nil)
+	r := transport.RawRequest{}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodDelete, path, r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // AddSecurityLevelMembers add issue security level members

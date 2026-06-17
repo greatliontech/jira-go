@@ -1231,7 +1231,7 @@ func (*IssueCustomFieldOptions) GetCustomFieldOption(ctx context.Context, id str
 func (*IssueCustomFieldOptions) GetOptionsForContext(ctx context.Context, fieldID string, contextID int64, opts *GetOptionsForContextParams) (*PageBeanCustomFieldContextOption, error)
 func (*IssueCustomFieldOptions) GetOptionsForContextAll(ctx context.Context, fieldID string, contextID int64, opts *GetOptionsForContextParams) iter.Seq2[CustomFieldContextOption, error]
 func (*IssueCustomFieldOptions) ReorderCustomFieldOptions(ctx context.Context, fieldID string, contextID int64, req OrderOfCustomFieldOptions) error
-func (*IssueCustomFieldOptions) ReplaceCustomFieldOption(ctx context.Context, fieldID string, optionID int64, contextID int64, opts *ReplaceCustomFieldOptionParams) error
+func (*IssueCustomFieldOptions) ReplaceCustomFieldOption(ctx context.Context, fieldID string, optionID int64, contextID int64, opts *ReplaceCustomFieldOptionParams) (*AsyncTask, error)
 func (*IssueCustomFieldOptions) UpdateCustomFieldOption(ctx context.Context, fieldID string, contextID int64, req BulkCustomFieldOptionUpdateRequest) (*CustomFieldUpdatedContextOptionsList, error)
 func (*IssueCustomFieldOptionsApps) CreateIssueFieldOption(ctx context.Context, fieldKey string, req IssueFieldOptionCreateBean) (*IssueFieldOption, error)
 func (*IssueCustomFieldOptionsApps) DeleteIssueFieldOption(ctx context.Context, fieldKey string, optionID int64) error
@@ -1242,13 +1242,13 @@ func (*IssueCustomFieldOptionsApps) GetSelectableIssueFieldOptions(ctx context.C
 func (*IssueCustomFieldOptionsApps) GetSelectableIssueFieldOptionsAll(ctx context.Context, fieldKey string, opts *GetSelectableIssueFieldOptionsParams) iter.Seq2[IssueFieldOption, error]
 func (*IssueCustomFieldOptionsApps) GetVisibleIssueFieldOptions(ctx context.Context, fieldKey string, opts *GetVisibleIssueFieldOptionsParams) (*PageBeanIssueFieldOption, error)
 func (*IssueCustomFieldOptionsApps) GetVisibleIssueFieldOptionsAll(ctx context.Context, fieldKey string, opts *GetVisibleIssueFieldOptionsParams) iter.Seq2[IssueFieldOption, error]
-func (*IssueCustomFieldOptionsApps) ReplaceIssueFieldOption(ctx context.Context, fieldKey string, optionID int64, opts *ReplaceIssueFieldOptionParams) error
+func (*IssueCustomFieldOptionsApps) ReplaceIssueFieldOption(ctx context.Context, fieldKey string, optionID int64, opts *ReplaceIssueFieldOptionParams) (*AsyncTask, error)
 func (*IssueCustomFieldOptionsApps) UpdateIssueFieldOption(ctx context.Context, fieldKey string, optionID int64, req IssueFieldOption) (*IssueFieldOption, error)
 func (*IssueCustomFieldValuesApps) UpdateCustomFieldValue(ctx context.Context, fieldIDOrKey string, req CustomFieldValueUpdateDetails, opts *UpdateCustomFieldValueParams) error
 func (*IssueCustomFieldValuesApps) UpdateMultipleCustomFieldValues(ctx context.Context, req MultipleCustomFieldValuesUpdateDetails, opts *UpdateMultipleCustomFieldValuesParams) error
 func (*IssueFieldOptionCreateBean) UnmarshalJSON(data []byte) error
 func (*IssueFields) CreateCustomField(ctx context.Context, req CustomFieldDefinitionJSONBean) (*FieldDetails, error)
-func (*IssueFields) DeleteCustomField(ctx context.Context, id string) error
+func (*IssueFields) DeleteCustomField(ctx context.Context, id string) (*AsyncTask, error)
 func (*IssueFields) GetFieldProjectAssociations(ctx context.Context, fieldID string, opts *GetFieldProjectAssociationsParams) (*PageBeanFieldProjectAssociation, error)
 func (*IssueFields) GetFieldProjectAssociationsAll(ctx context.Context, fieldID string, opts *GetFieldProjectAssociationsParams) iter.Seq2[FieldProjectAssociation, error]
 func (*IssueFields) GetFields(ctx context.Context) ([]FieldDetails, error)
@@ -1282,14 +1282,14 @@ func (*IssueNotificationSchemes) GetNotificationSchemesAll(ctx context.Context, 
 func (*IssueNotificationSchemes) RemoveNotificationFromNotificationScheme(ctx context.Context, notificationSchemeID string, notificationID string) error
 func (*IssueNotificationSchemes) UpdateNotificationScheme(ctx context.Context, id string, req UpdateNotificationSchemeDetails) error
 func (*IssuePanels) BulkPinUnpinProjectsAsync(ctx context.Context, req ForgePanelProjectPinRequest) (*ForgePanelProjectPinAsyncResponse, error)
-func (*IssuePriorities) DeletePriority(ctx context.Context, id string) error
+func (*IssuePriorities) DeletePriority(ctx context.Context, id string) (*AsyncTask, error)
 func (*IssuePriorities) GetPriority(ctx context.Context, id string) (*Priority, error)
 func (*IssuePriorities) MovePriorities(ctx context.Context, req ReorderIssuePriorities) error
 func (*IssuePriorities) SetDefaultPriority(ctx context.Context, req SetDefaultPriorityRequest) error
-func (*IssueProperties) BulkDeleteIssueProperty(ctx context.Context, propertyKey string, req IssueFilterForBulkPropertyDelete) error
-func (*IssueProperties) BulkSetIssuePropertiesByIssue(ctx context.Context, req MultiIssueEntityProperties) error
-func (*IssueProperties) BulkSetIssueProperty(ctx context.Context, propertyKey string, req BulkIssuePropertyUpdateRequest) error
-func (*IssueProperties) BulkSetIssuesPropertiesList(ctx context.Context, req IssueEntityProperties) error
+func (*IssueProperties) BulkDeleteIssueProperty(ctx context.Context, propertyKey string, req IssueFilterForBulkPropertyDelete) (*AsyncTask, error)
+func (*IssueProperties) BulkSetIssuePropertiesByIssue(ctx context.Context, req MultiIssueEntityProperties) (*AsyncTask, error)
+func (*IssueProperties) BulkSetIssueProperty(ctx context.Context, propertyKey string, req BulkIssuePropertyUpdateRequest) (*AsyncTask, error)
+func (*IssueProperties) BulkSetIssuesPropertiesList(ctx context.Context, req IssueEntityProperties) (*AsyncTask, error)
 func (*IssueProperties) DeleteIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string) error
 func (*IssueProperties) GetIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string) (*EntityProperty, error)
 func (*IssueProperties) GetIssuePropertyKeys(ctx context.Context, issueIDOrKey string) (*PropertyKeys, error)
@@ -1303,7 +1303,7 @@ func (*IssueRemoteLinks) GetRemoteIssueLinkByID(ctx context.Context, issueIDOrKe
 func (*IssueRemoteLinks) GetRemoteIssueLinks(ctx context.Context, issueIDOrKey string, opts *GetRemoteIssueLinksParams) (*GetRemoteIssueLinksResponse, error)
 func (*IssueRemoteLinks) UpdateRemoteIssueLink(ctx context.Context, issueIDOrKey string, linkID string, req RemoteIssueLinkRequest) error
 func (*IssueResolutions) CreateResolution(ctx context.Context, req CreateResolutionDetails) (*ResolutionID, error)
-func (*IssueResolutions) DeleteResolution(ctx context.Context, id string, opts *DeleteResolutionParams) error
+func (*IssueResolutions) DeleteResolution(ctx context.Context, id string, opts *DeleteResolutionParams) (*AsyncTask, error)
 func (*IssueResolutions) GetResolution(ctx context.Context, id string) (*Resolution, error)
 func (*IssueResolutions) MoveResolutions(ctx context.Context, req ReorderIssueResolutionsRequest) error
 func (*IssueResolutions) SearchResolutions(ctx context.Context, opts *SearchResolutionsParams) (*PageBeanResolutionJSONBean, error)
@@ -1322,7 +1322,7 @@ func (*IssueSecurityLevel) GetIssueSecurityLevelMembersAll(ctx context.Context, 
 func (*IssueSecuritySchemeToProjectMapping) UnmarshalJSON(data []byte) error
 func (*IssueSecuritySchemes) AddSecurityLevel(ctx context.Context, schemeID string, req AddSecuritySchemeLevelsRequestBean) error
 func (*IssueSecuritySchemes) AddSecurityLevelMembers(ctx context.Context, schemeID string, levelID string, req SecuritySchemeMembersRequest) error
-func (*IssueSecuritySchemes) AssociateSchemesToProjects(ctx context.Context, req AssociateSecuritySchemeWithProjectDetails) error
+func (*IssueSecuritySchemes) AssociateSchemesToProjects(ctx context.Context, req AssociateSecuritySchemeWithProjectDetails) (*AsyncTask, error)
 func (*IssueSecuritySchemes) CreateIssueSecurityScheme(ctx context.Context, req CreateIssueSecuritySchemeDetails) (*SecuritySchemeID, error)
 func (*IssueSecuritySchemes) DeleteSecurityScheme(ctx context.Context, schemeID string) error
 func (*IssueSecuritySchemes) GetIssueSecurityScheme(ctx context.Context, id int64) (*SecurityScheme, error)
@@ -1331,7 +1331,7 @@ func (*IssueSecuritySchemes) GetSecurityLevelMembers(ctx context.Context, opts *
 func (*IssueSecuritySchemes) GetSecurityLevelMembersAll(ctx context.Context, opts *GetSecurityLevelMembersParams) iter.Seq2[SecurityLevelMember, error]
 func (*IssueSecuritySchemes) GetSecurityLevels(ctx context.Context, opts *GetSecurityLevelsParams) (*PageBeanSecurityLevel, error)
 func (*IssueSecuritySchemes) GetSecurityLevelsAll(ctx context.Context, opts *GetSecurityLevelsParams) iter.Seq2[SecurityLevel, error]
-func (*IssueSecuritySchemes) RemoveLevel(ctx context.Context, schemeID string, levelID string, opts *RemoveLevelParams) error
+func (*IssueSecuritySchemes) RemoveLevel(ctx context.Context, schemeID string, levelID string, opts *RemoveLevelParams) (*AsyncTask, error)
 func (*IssueSecuritySchemes) RemoveMemberFromSecurityLevel(ctx context.Context, schemeID string, levelID string, memberID string) error
 func (*IssueSecuritySchemes) SearchProjectsUsingSecuritySchemes(ctx context.Context, opts *SearchProjectsUsingSecuritySchemesParams) (*PageBeanIssueSecuritySchemeToProjectMapping, error)
 func (*IssueSecuritySchemes) SearchProjectsUsingSecuritySchemesAll(ctx context.Context, opts *SearchProjectsUsingSecuritySchemesParams) iter.Seq2[IssueSecuritySchemeToProjectMapping, error]
@@ -1569,7 +1569,7 @@ func (*ProjectRoles) GetProjectRoleByID(ctx context.Context, id int64) (*Project
 func (*ProjectRoles) GetProjectRoleDetails(ctx context.Context, projectIDOrKey string, opts *GetProjectRoleDetailsParams) ([]ProjectRoleDetails, error)
 func (*ProjectRoles) GetProjectRoles(ctx context.Context, projectIDOrKey string) (*map[string]string, error)
 func (*ProjectRoles) PartialUpdateProjectRole(ctx context.Context, id int64, req CreateUpdateRoleRequestBean) (*ProjectRole, error)
-func (*ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, req ProjectCustomTemplateCreateRequestDto) error
+func (*ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, req ProjectCustomTemplateCreateRequestDto) (*AsyncTask, error)
 func (*ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) (*any, error)
 func (*ProjectTemplates) LiveTemplate(ctx context.Context, opts *LiveTemplateParams) (*ProjectTemplateModel, error)
 func (*ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) (*any, error)
@@ -1596,7 +1596,7 @@ func (*ProjectVersions) UpdateVersion(ctx context.Context, id string, req Versio
 func (*Projects) ArchiveProject(ctx context.Context, projectIDOrKey string) error
 func (*Projects) CreateProject(ctx context.Context, req CreateProjectDetails) (*ProjectIdentifiers, error)
 func (*Projects) DeleteProject(ctx context.Context, projectIDOrKey string, opts *DeleteProjectParams) error
-func (*Projects) DeleteProjectAsynchronously(ctx context.Context, projectIDOrKey string) error
+func (*Projects) DeleteProjectAsynchronously(ctx context.Context, projectIDOrKey string) (*AsyncTask, error)
 func (*Projects) GetAllStatuses(ctx context.Context, projectIDOrKey string) ([]IssueTypeWithStatus, error)
 func (*Projects) GetHierarchy(ctx context.Context, projectID int64) (*ProjectIssueTypeHierarchy, error)
 func (*Projects) GetNotificationSchemeForProject(ctx context.Context, projectKeyOrID string, opts *GetNotificationSchemeForProjectParams) (*NotificationScheme, error)
@@ -1756,7 +1756,7 @@ func (*WorkflowSchemeDrafts) GetDraftDefaultWorkflow(ctx context.Context, id int
 func (*WorkflowSchemeDrafts) GetDraftWorkflow(ctx context.Context, id int64, opts *GetDraftWorkflowParams) (*IssueTypesWorkflowMapping, error)
 func (*WorkflowSchemeDrafts) GetWorkflowSchemeDraft(ctx context.Context, id int64) (*WorkflowScheme, error)
 func (*WorkflowSchemeDrafts) GetWorkflowSchemeDraftIssueType(ctx context.Context, id int64, issueType string) (*IssueTypeWorkflowMapping, error)
-func (*WorkflowSchemeDrafts) PublishDraftWorkflowScheme(ctx context.Context, id int64, req PublishDraftWorkflowScheme, opts *PublishDraftWorkflowSchemeParams) error
+func (*WorkflowSchemeDrafts) PublishDraftWorkflowScheme(ctx context.Context, id int64, req PublishDraftWorkflowScheme, opts *PublishDraftWorkflowSchemeParams) (*AsyncTask, error)
 func (*WorkflowSchemeDrafts) SetWorkflowSchemeDraftIssueType(ctx context.Context, id int64, issueType string, req IssueTypeWorkflowMapping) (*WorkflowScheme, error)
 func (*WorkflowSchemeDrafts) UpdateDraftDefaultWorkflow(ctx context.Context, id int64, req DefaultWorkflow) (*WorkflowScheme, error)
 func (*WorkflowSchemeDrafts) UpdateDraftWorkflowMapping(ctx context.Context, id int64, req IssueTypesWorkflowMapping, opts *UpdateDraftWorkflowMappingParams) (*WorkflowScheme, error)
@@ -1781,7 +1781,7 @@ func (*WorkflowSchemes) GetWorkflowScheme(ctx context.Context, id int64, opts *G
 func (*WorkflowSchemes) GetWorkflowSchemeIssueType(ctx context.Context, id int64, issueType string, opts *GetWorkflowSchemeIssueTypeParams) (*IssueTypeWorkflowMapping, error)
 func (*WorkflowSchemes) ReadWorkflowSchemes(ctx context.Context, req WorkflowSchemeReadRequest) ([]WorkflowSchemeReadResponse, error)
 func (*WorkflowSchemes) SetWorkflowSchemeIssueType(ctx context.Context, id int64, issueType string, req IssueTypeWorkflowMapping) (*WorkflowScheme, error)
-func (*WorkflowSchemes) SwitchWorkflowSchemeForProject(ctx context.Context, req WorkflowSchemeProjectSwitchBean) error
+func (*WorkflowSchemes) SwitchWorkflowSchemeForProject(ctx context.Context, req WorkflowSchemeProjectSwitchBean) (*AsyncTask, error)
 func (*WorkflowSchemes) UpdateDefaultWorkflow(ctx context.Context, id int64, req DefaultWorkflow) (*WorkflowScheme, error)
 func (*WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (*any, error)
 func (*WorkflowSchemes) UpdateWorkflowMapping(ctx context.Context, id int64, req IssueTypesWorkflowMapping, opts *UpdateWorkflowMappingParams) (*WorkflowScheme, error)

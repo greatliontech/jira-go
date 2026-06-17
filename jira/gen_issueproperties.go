@@ -35,11 +35,18 @@ type IssueProperties struct {
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueProperties) BulkSetIssuesPropertiesList(ctx context.Context, req IssueEntityProperties) error {
+func (s *IssueProperties) BulkSetIssuesPropertiesList(ctx context.Context, req IssueEntityProperties) (*AsyncTask, error) {
 	if uint64(len(req.EntitiesIds)) > 10000 {
-		return errors.New("jira: IssueEntityProperties.entitiesIds must contain at most 10000 items")
+		return nil, errors.New("jira: IssueEntityProperties.entitiesIds must contain at most 10000 items")
 	}
-	return s.t.Do(ctx, http.MethodPost, "rest/api/3/issue/properties", req, nil)
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPost, "rest/api/3/issue/properties", r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // BulkSetIssuePropertiesByIssue bulk set issue properties by issue
@@ -61,8 +68,15 @@ func (s *IssueProperties) BulkSetIssuesPropertiesList(ctx context.Context, req I
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueProperties) BulkSetIssuePropertiesByIssue(ctx context.Context, req MultiIssueEntityProperties) error {
-	return s.t.Do(ctx, http.MethodPost, "rest/api/3/issue/properties/multi", req, nil)
+func (s *IssueProperties) BulkSetIssuePropertiesByIssue(ctx context.Context, req MultiIssueEntityProperties) (*AsyncTask, error) {
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPost, "rest/api/3/issue/properties/multi", r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // BulkSetIssueProperty bulk set issue property
@@ -106,11 +120,18 @@ func (s *IssueProperties) BulkSetIssuePropertiesByIssue(ctx context.Context, req
 //   - *Edit issues* [project permission](https://confluence.atlassian.com/x/yodKLg) for each issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueProperties) BulkSetIssueProperty(ctx context.Context, propertyKey string, req BulkIssuePropertyUpdateRequest) error {
+func (s *IssueProperties) BulkSetIssueProperty(ctx context.Context, propertyKey string, req BulkIssuePropertyUpdateRequest) (*AsyncTask, error) {
 	if propertyKey == "" {
-		return errors.New("jira: propertyKey is required")
+		return nil, errors.New("jira: propertyKey is required")
 	}
-	return s.t.Do(ctx, http.MethodPut, "rest/api/3/issue/properties/"+url.PathEscape(propertyKey), req, nil)
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPut, "rest/api/3/issue/properties/"+url.PathEscape(propertyKey), r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // BulkDeleteIssueProperty bulk delete issue property
@@ -142,11 +163,18 @@ func (s *IssueProperties) BulkSetIssueProperty(ctx context.Context, propertyKey 
 //   - *Edit issues* [project permission](https://confluence.atlassian.com/x/yodKLg) for each issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueProperties) BulkDeleteIssueProperty(ctx context.Context, propertyKey string, req IssueFilterForBulkPropertyDelete) error {
+func (s *IssueProperties) BulkDeleteIssueProperty(ctx context.Context, propertyKey string, req IssueFilterForBulkPropertyDelete) (*AsyncTask, error) {
 	if propertyKey == "" {
-		return errors.New("jira: propertyKey is required")
+		return nil, errors.New("jira: propertyKey is required")
 	}
-	return s.t.Do(ctx, http.MethodDelete, "rest/api/3/issue/properties/"+url.PathEscape(propertyKey), req, nil)
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodDelete, "rest/api/3/issue/properties/"+url.PathEscape(propertyKey), r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // GetIssuePropertyKeys get issue property keys

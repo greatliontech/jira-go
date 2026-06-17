@@ -153,6 +153,8 @@ func writeHTTPCall(w *fileWriter, m *ir.Method) {
 		pathExpr = "path"
 	}
 	switch {
+	case m.HTTPCall.RespKind == ir.RespAsyncLocation:
+		writeAsyncHTTPCall(w, m, pathExpr)
 	case m.HTTPCall.RespKind == ir.RespRawBytes:
 		writeStreamHTTPCall(w, m, pathExpr)
 	case needsRaw(m):
@@ -160,6 +162,26 @@ func writeHTTPCall(w *fileWriter, m *ir.Method) {
 	default:
 		writeJSONHTTPCall(w, m, pathExpr)
 	}
+}
+
+// writeAsyncHTTPCall handles a 3xx async operation: it sends the request via
+// DoLocation and returns a pollable *AsyncTask carrying the Location header.
+func writeAsyncHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
+	w.write("\tr := transport.RawRequest{\n")
+	if m.BodyParam != nil {
+		w.printf("\t\tJSONBody: %s,\n", m.BodyParam.Name)
+	}
+	w.write("\t}\n")
+	if len(m.HeaderParams) > 0 {
+		w.write("\tr.Headers = http.Header{}\n")
+		for _, hp := range m.HeaderParams {
+			writeHeaderSet(w, hp)
+		}
+	}
+	verb := "http.Method" + httpVerbWord(m.HTTPCall.Method)
+	w.printf("\tloc, _, err := s.t.DoLocation(ctx, %s, %s, r)\n", verb, pathExpr)
+	w.write("\tif err != nil {\n\t\treturn nil, err\n\t}\n")
+	w.write("\treturn &AsyncTask{Location: loc}, nil\n")
 }
 
 // needsRaw reports whether a method must route through DoRaw rather than the

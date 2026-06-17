@@ -71,9 +71,14 @@ func (s *IssuePriorities) GetPriority(ctx context.Context, id string) (*Priority
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssuePriorities) DeletePriority(ctx context.Context, id string) error {
+func (s *IssuePriorities) DeletePriority(ctx context.Context, id string) (*AsyncTask, error) {
 	if id == "" {
-		return errors.New("jira: id is required")
+		return nil, errors.New("jira: id is required")
 	}
-	return s.t.Do(ctx, http.MethodDelete, "rest/api/3/priority/"+url.PathEscape(id), nil, nil)
+	r := transport.RawRequest{}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodDelete, "rest/api/3/priority/"+url.PathEscape(id), r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }

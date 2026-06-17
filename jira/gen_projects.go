@@ -249,11 +249,16 @@ func (s *Projects) ArchiveProject(ctx context.Context, projectIDOrKey string) er
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *Projects) DeleteProjectAsynchronously(ctx context.Context, projectIDOrKey string) error {
+func (s *Projects) DeleteProjectAsynchronously(ctx context.Context, projectIDOrKey string) (*AsyncTask, error) {
 	if projectIDOrKey == "" {
-		return errors.New("jira: projectIdOrKey is required")
+		return nil, errors.New("jira: projectIdOrKey is required")
 	}
-	return s.t.Do(ctx, http.MethodPost, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/delete", nil, nil)
+	r := transport.RawRequest{}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPost, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/delete", r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // Restore restore deleted or archived project

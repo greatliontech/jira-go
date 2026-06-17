@@ -36,8 +36,15 @@ type ProjectTemplates struct {
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, req ProjectCustomTemplateCreateRequestDto) error {
-	return s.t.Do(ctx, http.MethodPost, "rest/api/3/project-template", req, nil)
+func (s *ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, req ProjectCustomTemplateCreateRequestDto) (*AsyncTask, error) {
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPost, "rest/api/3/project-template", r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // EditTemplate edit a custom project template

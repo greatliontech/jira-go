@@ -191,12 +191,19 @@ func (s *WorkflowSchemeDrafts) DeleteWorkflowSchemeDraftIssueType(ctx context.Co
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *WorkflowSchemeDrafts) PublishDraftWorkflowScheme(ctx context.Context, id int64, req PublishDraftWorkflowScheme, opts *PublishDraftWorkflowSchemeParams) error {
+func (s *WorkflowSchemeDrafts) PublishDraftWorkflowScheme(ctx context.Context, id int64, req PublishDraftWorkflowScheme, opts *PublishDraftWorkflowSchemeParams) (*AsyncTask, error) {
 	path := "rest/api/3/workflowscheme/" + strconv.FormatInt(int64(id), 10) + "/draft/publish"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	return s.t.Do(ctx, http.MethodPost, path, req, nil)
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPost, path, r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // GetDraftWorkflow get issue types for workflows in draft workflow scheme

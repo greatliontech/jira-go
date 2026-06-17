@@ -102,8 +102,15 @@ func (s *WorkflowSchemes) CreateWorkflowScheme(ctx context.Context, req Workflow
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *WorkflowSchemes) SwitchWorkflowSchemeForProject(ctx context.Context, req WorkflowSchemeProjectSwitchBean) error {
-	return s.t.Do(ctx, http.MethodPost, "rest/api/3/workflowscheme/project/switch", req, nil)
+func (s *WorkflowSchemes) SwitchWorkflowSchemeForProject(ctx context.Context, req WorkflowSchemeProjectSwitchBean) (*AsyncTask, error) {
+	r := transport.RawRequest{
+		JSONBody: req,
+	}
+	loc, _, err := s.t.DoLocation(ctx, http.MethodPost, "rest/api/3/workflowscheme/project/switch", r)
+	if err != nil {
+		return nil, err
+	}
+	return &AsyncTask{Location: loc}, nil
 }
 
 // ReadWorkflowSchemes bulk get workflow schemes

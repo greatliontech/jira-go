@@ -15,12 +15,13 @@ const (
 type RespKind int
 
 const (
-	RespNone        RespKind = iota
-	RespJSONValue            // *T = json.Decode
-	RespJSONList             // []T = json.Decode
-	RespUnionProbe           // union interface, probe decoder
-	RespUnionTagged          // union interface, wire-tag decoder
-	RespRawBytes             // []byte, via transport.DoRaw
+	RespNone          RespKind = iota
+	RespJSONValue              // *T = json.Decode
+	RespJSONList               // []T = json.Decode
+	RespUnionProbe             // union interface, probe decoder
+	RespUnionTagged            // union interface, wire-tag decoder
+	RespRawBytes               // []byte, via transport.DoRaw
+	RespAsyncLocation          // *AsyncTask, via transport.DoLocation (3xx Location)
 )
 
 // Param is one positional parameter on a generated Go method.
