@@ -112,12 +112,10 @@ func TestMultipartMethod(t *testing.T) {
 	if m.HTTPCall.BodyKind != ir.BodyMultipart {
 		t.Fatalf("body kind = %v, want multipart", m.HTTPCall.BodyKind)
 	}
-	if m.BodyParam == nil {
-		t.Fatal("no body param")
-	}
-	// Jira's addAttachment models the body as an array of files.
-	if !m.BodyParam.Type.IsSlice() {
-		t.Errorf("AddAttachment body = %v, want a slice", m.BodyParam.Type.GoExpr())
+	// Multipart bodies are emitted as a raw (io.Reader, contentType) pair;
+	// the IR carries no typed body param.
+	if m.BodyParam != nil {
+		t.Errorf("AddAttachment body param = %v, want nil (raw multipart)", m.BodyParam.Type.GoExpr())
 	}
 }
 

@@ -148,6 +148,7 @@ type Pagination struct {
 
 	// Offset shape.
 	StartAtParam string // opts field advanced by len(items), e.g. "StartAt"
+	StartAtType  *Type  // Go type of the startAt opts field (for the += cast)
 	TotalField   string // response field with the total count, e.g. "Total"; empty if absent
 	IsLastField  string // response field flagging the last page, e.g. "IsLast"; empty if absent
 

@@ -145,15 +145,51 @@ func (b *Builder) applyParameters(m *ir.Method, item *openapi3.PathItem, op *ope
 	m.OptsParam = &ir.Param{Name: "opts", Type: ir.Pointer(ir.Named(paramsName))}
 }
 
-// scalarParamType resolves a parameter's Go type. Query/path/header
-// parameters are scalars or arrays of scalars; an unresolvable or
-// non-scalar shape falls back to string so the parameter is never dropped.
+// scalarParamType resolves a parameter's Go type, coercing any non-scalar
+// element (a named struct/interface, or a map) to string so the parameter
+// is URL-encodable. Jira mis-models some query params as arrays of leaked
+// empty-object types (e.g. []StringList); those become []string.
 func (b *Builder) scalarParamType(p *openapi3.Parameter, receiver string) *ir.Type {
 	typ := b.resolveType(p.Schema, Context{Parent: receiver, Field: p.Name})
 	if typ == nil {
 		return ir.Prim("string")
 	}
-	return typ
+	return b.coerceQueryScalar(typ)
+}
+
+// coerceQueryScalar replaces any non-string-encodable element of a query/
+// path/header parameter type with string. Primitives, string/int enums, and
+// string-backed aliases pass through; structs, interfaces, and map aliases
+// become string.
+func (b *Builder) coerceQueryScalar(t *ir.Type) *ir.Type {
+	if t == nil {
+		return ir.Prim("string")
+	}
+	switch t.Kind {
+	case ir.KindSlice:
+		return ir.Slice(b.coerceQueryScalar(t.Elem))
+	case ir.KindPointer:
+		return ir.Pointer(b.coerceQueryScalar(t.Elem))
+	case ir.KindPrim:
+		return t
+	case ir.KindNamed:
+		d := b.declByName[t.Name]
+		if d == nil {
+			return t // not yet built; component-schema params are rare and resolve later
+		}
+		switch d.Kind {
+		case ir.DeclEnum:
+			return t
+		case ir.DeclAlias:
+			if d.AliasTarget != nil && d.AliasTarget.Kind == ir.KindPrim {
+				return t
+			}
+			return ir.Prim("string")
+		default: // struct, interface
+			return ir.Prim("string")
+		}
+	}
+	return ir.Prim("string")
 }
 
 func schemaOf(p *openapi3.Parameter) *openapi3.Schema {
@@ -188,7 +224,7 @@ func (b *Builder) applyRequestBody(m *ir.Method, op *openapi3.Operation) {
 	case content["application/json-patch+json"] != nil:
 		b.jsonBody(m, content["application/json-patch+json"], "application/json-patch+json")
 	case content["multipart/form-data"] != nil:
-		b.multipartBody(m, content["multipart/form-data"])
+		m.HTTPCall.BodyKind = ir.BodyMultipart
 	case content["text/plain"] != nil:
 		m.BodyParam = &ir.Param{Name: "body", Type: ir.Prim("io.Reader", "io")}
 		m.HTTPCall.BodyKind = ir.BodyRawStream
@@ -223,33 +259,13 @@ func (b *Builder) jsonBody(m *ir.Method, mt *openapi3.MediaType, contentType str
 	m.HTTPCall.BodyContentType = contentType // empty = application/json
 }
 
-func (b *Builder) multipartBody(m *ir.Method, mt *openapi3.MediaType) {
-	typ := b.resolveType(mt.Schema, Context{Parent: m.Receiver, Field: "body"})
-	if typ == nil {
-		return
-	}
-	typ = stripOuterPointer(typ)
-	m.BodyParam = &ir.Param{Name: "req", Type: typ}
-	m.HTTPCall.BodyKind = ir.BodyMultipart
-	m.HTTPCall.BodyExpr = "req"
-	b.flagEncoderOnTarget(typ, func(d *ir.Decl) {
-		d.MultipartEncoder = true
-		if mt.Encoding == nil {
-			return
-		}
-		for _, f := range d.Fields {
-			enc, ok := mt.Encoding[f.JSONName]
-			if !ok || enc == nil || enc.ContentType == "" {
-				continue
-			}
-			ct := enc.ContentType
-			if comma := strings.Index(ct, ","); comma >= 0 {
-				ct = strings.TrimSpace(ct[:comma])
-			}
-			f.MultipartContentType = ct
-		}
-	})
-}
+// Multipart note: Jira types multipart/form-data bodies as []MultipartFile
+// (a leaked server type) or column-array structs that do not map to an
+// idiomatic encoder. The generated method therefore takes a pre-built
+// multipart body — (body io.Reader, contentType string) — and the emitter
+// sends it via DoRaw with X-Atlassian-Token: no-check. BodyParam is left
+// nil; emit synthesizes the body+contentType parameters from BodyMultipart.
+// (An idiomatic file-upload helper is a future refinement.)
 
 // applyResponse scans 2xx responses and models the first with content.
 // 204 (and any 2xx without content) is an error-only method; non-JSON
@@ -426,17 +442,6 @@ func stripOuterPointer(t *ir.Type) *ir.Type {
 		t = t.Elem
 	}
 	return t
-}
-
-// flagEncoderOnTarget applies mut to the struct Decl a Named type points at.
-func (b *Builder) flagEncoderOnTarget(t *ir.Type, mut func(*ir.Decl)) {
-	t = stripOuterPointer(t)
-	if t == nil || !t.IsNamed() {
-		return
-	}
-	if decl, ok := b.declByName[t.Name]; ok && decl.Kind == ir.DeclStruct {
-		mut(decl)
-	}
 }
 
 func concatParameters(a, c openapi3.Parameters) openapi3.Parameters {

@@ -19,22 +19,39 @@ func Register(acronym string) {
 }
 
 // TypeName turns a spec schema or tag name into an exported Go type name.
-// Handles camelCase, snake_case, kebab-case, and spaces.
+// Handles camelCase, snake_case, kebab-case, and spaces. A result that would
+// start with a digit (JSON keys like "16x16") is prefixed with "N" so it is
+// a valid exported Go identifier.
 func TypeName(s string) string {
 	parts := splitWords(s)
 	var b strings.Builder
 	for _, p := range parts {
 		b.WriteString(titleWithInitialism(p))
 	}
-	return b.String()
+	out := b.String()
+	if out != "" && out[0] >= '0' && out[0] <= '9' {
+		out = "N" + out
+	}
+	return out
 }
 
 // FieldName turns a JSON field name into an exported Go field name.
 func FieldName(s string) string { return TypeName(s) }
 
+// goKeywords are reserved words that cannot be used as Go identifiers; a
+// parameter named one of these is suffixed with "_".
+var goKeywords = map[string]bool{
+	"break": true, "case": true, "chan": true, "const": true, "continue": true,
+	"default": true, "defer": true, "else": true, "fallthrough": true, "for": true,
+	"func": true, "go": true, "goto": true, "if": true, "import": true,
+	"interface": true, "map": true, "package": true, "range": true, "return": true,
+	"select": true, "struct": true, "switch": true, "type": true, "var": true,
+}
+
 // ParamName turns a spec parameter name (camelCase or snake_case) into an
 // unexported Go parameter name: first word lowercased, the rest with
-// initialism handling.
+// initialism handling. A result that collides with a Go keyword is suffixed
+// with "_" so it stays a valid identifier.
 func ParamName(s string) string {
 	parts := splitWords(s)
 	if len(parts) == 0 {
@@ -45,7 +62,11 @@ func ParamName(s string) string {
 	for _, p := range parts[1:] {
 		b.WriteString(titleWithInitialism(p))
 	}
-	return b.String()
+	out := b.String()
+	if goKeywords[out] {
+		out += "_"
+	}
+	return out
 }
 
 // CanonicalParamKey normalises a name for case- and separator-insensitive

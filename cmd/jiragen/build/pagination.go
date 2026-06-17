@@ -79,6 +79,7 @@ func (b *Builder) detectPagination(m *ir.Method) *ir.Pagination {
 				ItemType:        itemType,
 				ItemsField:      itemsField,
 				StartAtParam:    startAt,
+				StartAtType:     fieldType(params, "startAt"),
 				MaxResultsParam: maxResults,
 				TotalField:      fieldGoName(resp, "total"),
 				IsLastField:     fieldGoName(resp, "isLast"),
@@ -164,4 +165,14 @@ func fieldGoName(d *ir.Decl, jsonName string) string {
 		}
 	}
 	return ""
+}
+
+// fieldType returns the type of the field with the given JSON name, or nil.
+func fieldType(d *ir.Decl, jsonName string) *ir.Type {
+	for _, f := range d.Fields {
+		if f.JSONName == jsonName {
+			return f.Type
+		}
+	}
+	return nil
 }

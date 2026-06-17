@@ -11,7 +11,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/greatliontech/jira-go/cmd/jiragen/build"
+	"github.com/greatliontech/jira-go/cmd/jiragen/emit"
 	"github.com/greatliontech/jira-go/cmd/jiragen/loader"
+	"github.com/greatliontech/jira-go/cmd/jiragen/lower"
 )
 
 type flags struct {
@@ -57,22 +60,25 @@ func run(f flags) error {
 	if err != nil {
 		return fmt.Errorf("load %s: %w", f.spec, err)
 	}
-
-	var paths, ops, schemas int
-	if doc.Paths != nil {
-		paths = doc.Paths.Len()
-		for _, item := range doc.Paths.Map() {
-			ops += len(item.Operations())
+	spec, err := build.FromOpenAPI(doc, build.Config{
+		Package:           f.pkg,
+		ResourceAllow:     f.resources,
+		IncludeDeprecated: f.includeDeprecated,
+		ErrPrefix:         f.errPrefix,
+	})
+	if err != nil {
+		return fmt.Errorf("build IR: %w", err)
+	}
+	lower.RunAll(spec)
+	if f.verbose {
+		methods := 0
+		for _, r := range spec.Resources {
+			methods += len(r.Methods)
 		}
+		fmt.Printf("generated %d decls, %d resources, %d methods\n", len(spec.Decls), len(spec.Resources), methods)
 	}
-	if doc.Components != nil {
-		schemas = len(doc.Components.Schemas)
+	if err := emit.Spec(spec, f.out); err != nil {
+		return fmt.Errorf("emit: %w", err)
 	}
-	version := ""
-	if doc.Info != nil {
-		version = doc.Info.Version
-	}
-	fmt.Printf("loaded %s\n  openapi=%s version=%s\n  paths=%d operations=%d schemas=%d tags=%d\n",
-		f.spec, doc.OpenAPI, version, paths, ops, schemas, len(doc.Tags))
 	return nil
 }
