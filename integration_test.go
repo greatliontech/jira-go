@@ -40,9 +40,9 @@ func TestIntegrationGetCurrentUser(t *testing.T) {
 
 func TestIntegrationSearchJQL(t *testing.T) {
 	c := integrationClient(t)
-	opts := &SearchAndReconsileIssuesUsingJQLParams{JQL: "ORDER BY created DESC"}
+	opts := &SearchAndReconcileIssuesUsingJQLParams{JQL: "ORDER BY created DESC"}
 	n := 0
-	for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLAll(context.Background(), opts) {
+	for issue, err := range c.IssueSearch.SearchAndReconcileIssuesUsingJQLAll(context.Background(), opts) {
 		if err != nil {
 			t.Fatalf("search: %v", err)
 		}

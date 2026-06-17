@@ -86,6 +86,16 @@ because it shares the library module root; public helpers go under `pkg/`. The g
 writes its output into the library but does not import it — it references the runtime
 import paths as strings — so the two modules stay dependency-independent.
 
+**Single flat package (deliberate).** All ~1438 generated types and ~583 methods live in
+one package (`jira`) rather than being split into per-tag subpackages. This is a chosen
+trade-off: the 90 resource groups cross-reference each other's types heavily (an issue
+embeds users, projects, statuses, …), so a flat namespace keeps those references
+import-free and the call site short (`jira.IssueBean`, not `issues.Bean` + an import per
+tag). The cost is a large `go doc jira` surface and occasional name pressure (resolved by
+the naming pass — e.g. the helper is `FieldValue` because `Field` is the generated
+field-metadata type). The resource grouping users actually navigate by is preserved on the
+`Client` (`c.Issues`, `c.Projects`, …), which is the discovery entry point.
+
 ## 3. The generator pipeline
 
 A direct port of the proven revolut-go architecture, **tailored to Jira and stripped of

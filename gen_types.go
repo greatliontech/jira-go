@@ -29765,8 +29765,8 @@ func (p *GetScreenSchemesParams) ApplyDefaults() {
 	}
 }
 
-// SearchAndReconsileIssuesUsingJQLParams query parameters for: Search for issues using JQL enhanced search (GET)
-type SearchAndReconsileIssuesUsingJQLParams struct {
+// SearchAndReconcileIssuesUsingJQLParams query parameters for: Search for issues using JQL enhanced search (GET)
+type SearchAndReconcileIssuesUsingJQLParams struct {
 	// A [JQL](https://confluence.atlassian.com/x/egORLQ) expression. For performance reasons, this parameter requires a bounded query. A bounded query is a query with a search restriction.
 	JQL string `json:"jql,omitempty"`
 
@@ -29801,8 +29801,8 @@ type SearchAndReconsileIssuesUsingJQLParams struct {
 	ReconcileIssues []int64 `json:"reconcileIssues,omitempty"`
 }
 
-// encode serializes SearchAndReconsileIssuesUsingJQLParams into URL query values.
-func (p *SearchAndReconsileIssuesUsingJQLParams) encode() url.Values {
+// encode serializes SearchAndReconcileIssuesUsingJQLParams into URL query values.
+func (p *SearchAndReconcileIssuesUsingJQLParams) encode() url.Values {
 	if p == nil {
 		return nil
 	}
@@ -29839,9 +29839,9 @@ func (p *SearchAndReconsileIssuesUsingJQLParams) encode() url.Values {
 	return q
 }
 
-// ApplyDefaults sets each spec-declared default on a field of SearchAndReconsileIssuesUsingJQLParams that
+// ApplyDefaults sets each spec-declared default on a field of SearchAndReconcileIssuesUsingJQLParams that
 // is still at its Go zero value. A nil receiver is a no-op.
-func (p *SearchAndReconsileIssuesUsingJQLParams) ApplyDefaults() {
+func (p *SearchAndReconcileIssuesUsingJQLParams) ApplyDefaults() {
 	if p == nil {
 		return
 	}

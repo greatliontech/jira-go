@@ -138,8 +138,8 @@ func TestDoErrorDecodesErrorCollection(t *testing.T) {
 	defer ts.Close()
 	tr := newTestTransport(t, ts.URL)
 	err := tr.Do(context.Background(), http.MethodPost, "/rest/api/3/issue", map[string]int{"a": 1}, nil)
-	apiErr, ok := core.AsAPIError(err)
-	if !ok {
+	var apiErr *core.APIError
+	if !errors.As(err, &apiErr) {
 		t.Fatalf("error is not *APIError: %v", err)
 	}
 	if apiErr.StatusCode != 400 {

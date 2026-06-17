@@ -89,7 +89,7 @@ func (s *IssueSearch) CountIssues(ctx context.Context, req JqlcountRequestBean) 
 	return &out, nil
 }
 
-// SearchAndReconsileIssuesUsingJQL search for issues using JQL enhanced search (GET)
+// SearchAndReconcileIssuesUsingJQL search for issues using JQL enhanced search (GET)
 //
 // Searches for issues using [JQL](https://confluence.atlassian.com/x/egORLQ). Recent updates might not be immediately visible in the returned search results. If you need [read-after-write](https://developer.atlassian.com/cloud/jira/platform/search-and-reconcile/) consistency, you can utilize the `reconcileIssues` parameter to ensure stronger consistency assurances. This operation can be accessed anonymously.
 //
@@ -102,7 +102,7 @@ func (s *IssueSearch) CountIssues(ctx context.Context, req JqlcountRequestBean) 
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *IssueSearch) SearchAndReconsileIssuesUsingJQL(ctx context.Context, opts *SearchAndReconsileIssuesUsingJQLParams) (*SearchAndReconcileResults, error) {
+func (s *IssueSearch) SearchAndReconcileIssuesUsingJQL(ctx context.Context, opts *SearchAndReconcileIssuesUsingJQLParams) (*SearchAndReconcileResults, error) {
 	path := "rest/api/3/search/jql"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
@@ -114,11 +114,11 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQL(ctx context.Context, opts
 	return &out, nil
 }
 
-// SearchAndReconsileIssuesUsingJQLAll iterates every page of SearchAndReconsileIssuesUsingJQL, yielding one IssueBean per step.
+// SearchAndReconcileIssuesUsingJQLAll iterates every page of SearchAndReconcileIssuesUsingJQL, yielding one IssueBean per step.
 // Break out of the range loop to stop early.
-func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, opts *SearchAndReconsileIssuesUsingJQLParams) iter.Seq2[IssueBean, error] {
+func (s *IssueSearch) SearchAndReconcileIssuesUsingJQLAll(ctx context.Context, opts *SearchAndReconcileIssuesUsingJQLParams) iter.Seq2[IssueBean, error] {
 	return func(yield func(IssueBean, error) bool) {
-		var p SearchAndReconsileIssuesUsingJQLParams
+		var p SearchAndReconcileIssuesUsingJQLParams
 		if opts != nil {
 			p = *opts
 		}
@@ -128,7 +128,7 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, o
 				yield(zero, err)
 				return
 			}
-			resp, err := s.SearchAndReconsileIssuesUsingJQL(ctx, &p)
+			resp, err := s.SearchAndReconcileIssuesUsingJQL(ctx, &p)
 			if err != nil {
 				var zero IssueBean
 				yield(zero, err)
@@ -153,7 +153,7 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, o
 	}
 }
 
-// SearchAndReconsileIssuesUsingJQLPost search for issues using JQL enhanced search (POST)
+// SearchAndReconcileIssuesUsingJQLPost search for issues using JQL enhanced search (POST)
 //
 // Searches for issues using [JQL](https://confluence.atlassian.com/x/egORLQ). Recent updates might not be immediately visible in the returned search results. If you need [read-after-write](https://developer.atlassian.com/cloud/jira/platform/search-and-reconcile/) consistency, you can utilize the `reconcileIssues` parameter to ensure stronger consistency assurances. This operation can be accessed anonymously.
 //
@@ -164,7 +164,7 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, o
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPost(ctx context.Context, req SearchAndReconcileRequestBean) (*SearchAndReconcileResults, error) {
+func (s *IssueSearch) SearchAndReconcileIssuesUsingJQLPost(ctx context.Context, req SearchAndReconcileRequestBean) (*SearchAndReconcileResults, error) {
 	var out SearchAndReconcileResults
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/search/jql", req, &out); err != nil {
 		return nil, err
@@ -172,9 +172,9 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPost(ctx context.Context, 
 	return &out, nil
 }
 
-// SearchAndReconsileIssuesUsingJQLPostAll iterates every page of SearchAndReconsileIssuesUsingJQLPost, yielding one IssueBean per step.
+// SearchAndReconcileIssuesUsingJQLPostAll iterates every page of SearchAndReconcileIssuesUsingJQLPost, yielding one IssueBean per step.
 // Break out of the range loop to stop early.
-func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPostAll(ctx context.Context, req SearchAndReconcileRequestBean) iter.Seq2[IssueBean, error] {
+func (s *IssueSearch) SearchAndReconcileIssuesUsingJQLPostAll(ctx context.Context, req SearchAndReconcileRequestBean) iter.Seq2[IssueBean, error] {
 	return func(yield func(IssueBean, error) bool) {
 		for {
 			if err := ctx.Err(); err != nil {
@@ -182,7 +182,7 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPostAll(ctx context.Contex
 				yield(zero, err)
 				return
 			}
-			resp, err := s.SearchAndReconsileIssuesUsingJQLPost(ctx, req)
+			resp, err := s.SearchAndReconcileIssuesUsingJQLPost(ctx, req)
 			if err != nil {
 				var zero IssueBean
 				yield(zero, err)

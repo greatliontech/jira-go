@@ -54,15 +54,15 @@ func TestAPIErrorMessageNoContext(t *testing.T) {
 	}
 }
 
-func TestAsAPIError(t *testing.T) {
+func TestAPIErrorAs(t *testing.T) {
 	base := &APIError{StatusCode: 404}
 	wrapped := fmt.Errorf("context: %w", base)
-	got, ok := AsAPIError(wrapped)
-	if !ok || got != base {
-		t.Fatalf("AsAPIError() = %v, %v; want the wrapped *APIError", got, ok)
+	var got *APIError
+	if !errors.As(wrapped, &got) || got != base {
+		t.Fatalf("errors.As() = %v; want the wrapped *APIError", got)
 	}
-	if _, ok := AsAPIError(errors.New("plain")); ok {
-		t.Fatal("AsAPIError matched a non-APIError")
+	if errors.As(errors.New("plain"), &got) {
+		t.Fatal("errors.As matched a non-APIError")
 	}
 }
 

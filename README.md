@@ -66,8 +66,8 @@ created, err := c.Issues.CreateIssue(ctx, jira.IssueUpdateDetails{
 }, nil)
 
 // Search with JQL and iterate every matching issue across pages (Go 1.23 range-over-func).
-opts := &jira.SearchAndReconsileIssuesUsingJQLParams{JQL: "project = PROJ ORDER BY created DESC"}
-for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLAll(ctx, opts) {
+opts := &jira.SearchAndReconcileIssuesUsingJQLParams{JQL: "project = PROJ ORDER BY created DESC"}
+for issue, err := range c.IssueSearch.SearchAndReconcileIssuesUsingJQLAll(ctx, opts) {
     if err != nil {
         log.Fatal(err)
     }
@@ -131,7 +131,8 @@ Non-2xx responses are returned as `*jira.APIError`:
 
 ```go
 issue, err := c.Issues.GetIssue(ctx, "NOPE-1", nil)
-if apiErr, ok := jira.AsAPIError(err); ok {
+var apiErr *jira.APIError
+if errors.As(err, &apiErr) {
     if apiErr.StatusCode == 404 {
         // not found; apiErr.ErrorMessages / apiErr.Errors carry Jira's details
     }
@@ -242,7 +243,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 ```
 
 Set a **Secret** on the webhook and Jira Cloud signs the body (HMAC-SHA256, `X-Hub-Signature`);
-`Read`/`Verify` check it with a constant-time compare. Pass an empty secret to skip.
+`Read`/`Verify` check it with a constant-time compare. For a webhook configured without a
+secret, use `webhook.ReadUnverified`.
 
 ## Development
 

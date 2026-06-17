@@ -233,7 +233,7 @@ func TestNoJSONResponseDropped(t *testing.T) {
 			if len(op.Tags) > 0 {
 				tag = op.Tags[0]
 			}
-			key := names.TypeName(tag) + "." + names.TypeName(op.OperationID)
+			key := names.TypeName(tag) + "." + names.TypeName(fixSpelling(op.OperationID))
 			m := byKey[key]
 			if m == nil {
 				t.Errorf("no method for %s (op %s)", key, op.OperationID)

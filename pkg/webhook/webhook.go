@@ -22,7 +22,8 @@
 //
 // When you set a Secret on the webhook, Jira Cloud signs the body with
 // HMAC and sends it in an X-Hub-Signature header (sha256 by default); [Verify]
-// and [Read] check it. Pass an empty secret to skip verification.
+// and [Read] check it. For a webhook configured without a secret, use
+// [ReadUnverified] explicitly.
 package webhook
 
 import (
@@ -156,18 +157,43 @@ func Parse(body []byte) (*Event, error) {
 const DefaultMaxBodyBytes int64 = 5 << 20
 
 // Read reads, verifies, and parses a webhook request in one call, buffering at
-// most DefaultMaxBodyBytes of the body. See [ReadLimit] for details and to
-// choose the cap.
+// most DefaultMaxBodyBytes of the body. secret must be non-empty (it returns
+// [ErrNoSecret] otherwise) — to receive a webhook configured without a secret,
+// use [ReadUnverified] explicitly. See [ReadLimit] to choose the cap.
 func Read(r *http.Request, secret string) (*Event, error) {
 	return ReadLimit(r, secret, DefaultMaxBodyBytes)
 }
 
 // ReadLimit is [Read] with an explicit body-size cap in bytes. A body larger
 // than maxBytes is rejected with [ErrBodyTooLarge] before any verification or
-// allocation beyond the cap. When secret is non-empty the X-Hub-Signature
-// header is verified against the raw body before parsing; an empty secret
-// skips verification. ReadLimit consumes r.Body.
+// allocation beyond the cap. secret must be non-empty. ReadLimit consumes r.Body.
 func ReadLimit(r *http.Request, secret string, maxBytes int64) (*Event, error) {
+	if secret == "" {
+		return nil, ErrNoSecret
+	}
+	body, err := readCapped(r, maxBytes)
+	if err != nil {
+		return nil, err
+	}
+	if err := Verify(r.Header, body, secret); err != nil {
+		return nil, err
+	}
+	return Parse(body)
+}
+
+// ReadUnverified reads (capped at DefaultMaxBodyBytes) and parses a webhook
+// request WITHOUT verifying any signature. Use it only when the webhook is
+// configured without a secret, or when you verify out of band — otherwise a
+// forged request is indistinguishable from a real one.
+func ReadUnverified(r *http.Request) (*Event, error) {
+	body, err := readCapped(r, DefaultMaxBodyBytes)
+	if err != nil {
+		return nil, err
+	}
+	return Parse(body)
+}
+
+func readCapped(r *http.Request, maxBytes int64) ([]byte, error) {
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("webhook: read body: %w", err)
@@ -175,16 +201,14 @@ func ReadLimit(r *http.Request, secret string, maxBytes int64) (*Event, error) {
 	if int64(len(body)) > maxBytes {
 		return nil, ErrBodyTooLarge
 	}
-	if secret != "" {
-		if err := Verify(r.Header, body, secret); err != nil {
-			return nil, err
-		}
-	}
-	return Parse(body)
+	return body, nil
 }
 
 // Signature-verification errors. Use errors.Is to distinguish them.
 var (
+	// ErrNoSecret is returned by Read/ReadLimit when no secret is supplied;
+	// use ReadUnverified to parse without verification deliberately.
+	ErrNoSecret = errors.New("webhook: a secret is required (use ReadUnverified to skip verification)")
 	// ErrNoSignature is returned when the X-Hub-Signature header is absent.
 	ErrNoSignature = errors.New("webhook: missing X-Hub-Signature header")
 	// ErrInvalidSignature is returned when the signature does not match.

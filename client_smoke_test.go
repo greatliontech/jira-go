@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -82,8 +83,8 @@ func TestGeneratedTypedError(t *testing.T) {
 	defer ts.Close()
 	c, _ := New(BaseURL(ts.URL), BasicAuth("e", "t"))
 	_, err := c.Issues.GetIssue(context.Background(), "NOPE-1", nil)
-	apiErr, ok := AsAPIError(err)
-	if !ok {
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) {
 		t.Fatalf("error is not *APIError: %v", err)
 	}
 	if apiErr.StatusCode != 404 || len(apiErr.ErrorMessages) != 1 {

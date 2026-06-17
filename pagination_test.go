@@ -31,7 +31,7 @@ func TestBodyCursorPagination(t *testing.T) {
 	c, _ := New(BaseURL(ts.URL), BasicAuth("e", "t"))
 	var keys []string
 	req := SearchAndReconcileRequestBean{JQL: "project = TEST"}
-	for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLPostAll(context.Background(), req) {
+	for issue, err := range c.IssueSearch.SearchAndReconcileIssuesUsingJQLPostAll(context.Background(), req) {
 		if err != nil {
 			t.Fatalf("iterator: %v", err)
 		}

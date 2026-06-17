@@ -1313,10 +1313,10 @@ func (*IssueResolutions) UpdateResolution(ctx context.Context, id string, req Up
 func (*IssueSearch) CountIssues(ctx context.Context, req JqlcountRequestBean) (*JqlcountResultsBean, error)
 func (*IssueSearch) GetIssuePickerResource(ctx context.Context, opts *GetIssuePickerResourceParams) (*IssuePickerSuggestions, error)
 func (*IssueSearch) MatchIssues(ctx context.Context, req IssuesAndJqlqueries) (*IssueMatches, error)
-func (*IssueSearch) SearchAndReconsileIssuesUsingJQL(ctx context.Context, opts *SearchAndReconsileIssuesUsingJQLParams) (*SearchAndReconcileResults, error)
-func (*IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, opts *SearchAndReconsileIssuesUsingJQLParams) iter.Seq2[IssueBean, error]
-func (*IssueSearch) SearchAndReconsileIssuesUsingJQLPost(ctx context.Context, req SearchAndReconcileRequestBean) (*SearchAndReconcileResults, error)
-func (*IssueSearch) SearchAndReconsileIssuesUsingJQLPostAll(ctx context.Context, req SearchAndReconcileRequestBean) iter.Seq2[IssueBean, error]
+func (*IssueSearch) SearchAndReconcileIssuesUsingJQL(ctx context.Context, opts *SearchAndReconcileIssuesUsingJQLParams) (*SearchAndReconcileResults, error)
+func (*IssueSearch) SearchAndReconcileIssuesUsingJQLAll(ctx context.Context, opts *SearchAndReconcileIssuesUsingJQLParams) iter.Seq2[IssueBean, error]
+func (*IssueSearch) SearchAndReconcileIssuesUsingJQLPost(ctx context.Context, req SearchAndReconcileRequestBean) (*SearchAndReconcileResults, error)
+func (*IssueSearch) SearchAndReconcileIssuesUsingJQLPostAll(ctx context.Context, req SearchAndReconcileRequestBean) iter.Seq2[IssueBean, error]
 func (*IssueSecurityLevel) GetIssueSecurityLevel(ctx context.Context, id string) (*SecurityLevel, error)
 func (*IssueSecurityLevel) GetIssueSecurityLevelMembers(ctx context.Context, issueSecuritySchemeID int64, opts *GetIssueSecurityLevelMembersParams) (*PageBeanIssueSecurityLevelMember, error)
 func (*IssueSecurityLevel) GetIssueSecurityLevelMembersAll(ctx context.Context, issueSecuritySchemeID int64, opts *GetIssueSecurityLevelMembersParams) iter.Seq2[IssueSecurityLevelMember, error]
@@ -1638,7 +1638,7 @@ func (*Screens) GetScreensAll(ctx context.Context, opts *GetScreensParams) iter.
 func (*Screens) GetScreensForField(ctx context.Context, fieldID string, opts *GetScreensForFieldParams) (*PageBeanScreenWithTab, error)
 func (*Screens) GetScreensForFieldAll(ctx context.Context, fieldID string, opts *GetScreensForFieldParams) iter.Seq2[ScreenWithTab, error]
 func (*Screens) UpdateScreen(ctx context.Context, screenID int64, req UpdateScreenDetails) (*Screen, error)
-func (*SearchAndReconsileIssuesUsingJQLParams) ApplyDefaults()
+func (*SearchAndReconcileIssuesUsingJQLParams) ApplyDefaults()
 func (*SearchFieldAssociationSchemeFieldsParams) ApplyDefaults()
 func (*SearchFieldAssociationSchemeProjectsParams) ApplyDefaults()
 func (*SearchParams) ApplyDefaults()
@@ -3115,9 +3115,9 @@ type ScreenableTabInput
 type Screens
 type ScreensOrderBy
 type ScreensScopeItem
+type SearchAndReconcileIssuesUsingJQLParams
 type SearchAndReconcileRequestBean
 type SearchAndReconcileResults
-type SearchAndReconsileIssuesUsingJQLParams
 type SearchAutoCompleteFilter
 type SearchFieldAssociationSchemeFieldsParams
 type SearchFieldAssociationSchemeProjectsParams

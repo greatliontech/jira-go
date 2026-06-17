@@ -16,9 +16,26 @@ import (
 // defensive; it is not exercised by the Jira document.
 func (b *Builder) deriveMethodName(verb, path string, op *openapi3.Operation) string {
 	if op.OperationID != "" {
-		return names.TypeName(op.OperationID)
+		return names.TypeName(fixSpelling(op.OperationID))
 	}
 	return fallbackName(verb, path)
+}
+
+// operationIDTypos corrects known misspellings in Atlassian's operationIds so
+// they don't propagate into exported Go identifiers. The IR exists to shape
+// output; a vendor typo in a public name is exactly the kind of quirk we fix
+// rather than reproduce. Corrected names diverge from the upstream operationId
+// by design.
+var operationIDTypos = []struct{ wrong, right string }{
+	{"reconsile", "reconcile"},
+	{"Reconsile", "Reconcile"},
+}
+
+func fixSpelling(s string) string {
+	for _, t := range operationIDTypos {
+		s = strings.ReplaceAll(s, t.wrong, t.right)
+	}
+	return s
 }
 
 // fallbackName derives <Verb><LastSegment> for an operation with no
@@ -58,7 +75,7 @@ func nonParamSegments(path string) []string {
 func (b *Builder) synthParamsName(opID string) string {
 	base := "Params"
 	if opID != "" {
-		base = names.TypeName(opID) + "Params"
+		base = names.TypeName(fixSpelling(opID)) + "Params"
 	}
 	return b.uniqueDeclName(base)
 }
@@ -68,7 +85,7 @@ func (b *Builder) synthParamsName(opID string) string {
 func (b *Builder) synthResponseName(opID string) string {
 	base := "Response"
 	if opID != "" {
-		base = names.TypeName(opID) + "Response"
+		base = names.TypeName(fixSpelling(opID)) + "Response"
 	}
 	return b.uniqueDeclName(base)
 }

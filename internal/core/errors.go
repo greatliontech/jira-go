@@ -72,12 +72,3 @@ func (e *APIError) Decode(out any) error {
 	}
 	return json.Unmarshal(e.Body, out)
 }
-
-// AsAPIError unwraps err into an *APIError if possible.
-func AsAPIError(err error) (*APIError, bool) {
-	var apiErr *APIError
-	if errors.As(err, &apiErr) {
-		return apiErr, true
-	}
-	return nil, false
-}

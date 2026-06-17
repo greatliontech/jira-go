@@ -2,6 +2,7 @@ package jira_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 
@@ -36,7 +37,8 @@ func ExampleIssues_GetIssue() {
 	c, _ := jira.New(jira.SiteBaseURL("your-domain"), jira.BasicAuth("you@example.com", "tok"))
 
 	issue, err := c.Issues.GetIssue(context.Background(), "PROJ-123", nil)
-	if apiErr, ok := jira.AsAPIError(err); ok && apiErr.StatusCode == 404 {
+	var apiErr *jira.APIError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == 404 {
 		fmt.Println("issue not found")
 		return
 	} else if err != nil {
@@ -45,14 +47,14 @@ func ExampleIssues_GetIssue() {
 	fmt.Println(issue.Key)
 }
 
-func ExampleIssueSearch_SearchAndReconsileIssuesUsingJQLAll() {
+func ExampleIssueSearch_SearchAndReconcileIssuesUsingJQLAll() {
 	c, _ := jira.New(jira.SiteBaseURL("your-domain"), jira.BasicAuth("you@example.com", "tok"))
 
-	opts := &jira.SearchAndReconsileIssuesUsingJQLParams{
+	opts := &jira.SearchAndReconcileIssuesUsingJQLParams{
 		JQL: "project = PROJ ORDER BY created DESC",
 	}
 	// Auto-paginating iterator over every matching issue (Go 1.23 range-over-func).
-	for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLAll(context.Background(), opts) {
+	for issue, err := range c.IssueSearch.SearchAndReconcileIssuesUsingJQLAll(context.Background(), opts) {
 		if err != nil {
 			log.Fatal(err)
 		}

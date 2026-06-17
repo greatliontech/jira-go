@@ -17,6 +17,6 @@
 //		jira.OAuth2(accessToken),
 //	)
 //
-// Non-2xx responses are returned as *[APIError]; use [AsAPIError] to
+// Non-2xx responses are returned as *[APIError]; use errors.As to
 // inspect the status code and field errors.
 package jira

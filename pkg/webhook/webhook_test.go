@@ -119,17 +119,24 @@ func TestVerify(t *testing.T) {
 func TestReadBodyTooLarge(t *testing.T) {
 	big := bytes.Repeat([]byte("a"), 1024)
 	req := httptest.NewRequest(http.MethodPost, "/hook", bytes.NewReader(big))
-	if _, err := ReadLimit(req, "", 512); !errors.Is(err, ErrBodyTooLarge) {
+	if _, err := ReadLimit(req, "secret", 512); !errors.Is(err, ErrBodyTooLarge) {
 		t.Errorf("oversized body: got %v, want ErrBodyTooLarge", err)
 	}
 }
 
-func TestReadNoSecretSkipsVerification(t *testing.T) {
-	// No secret + no signature header → parses without verifying.
+func TestReadRequiresSecret(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/hook", bytes.NewReader([]byte(samplePayload)))
-	ev, err := Read(req, "")
+	if _, err := Read(req, ""); !errors.Is(err, ErrNoSecret) {
+		t.Errorf("Read with empty secret: got %v, want ErrNoSecret", err)
+	}
+}
+
+func TestReadUnverified(t *testing.T) {
+	// No secret + no signature → parses deliberately, without verifying.
+	req := httptest.NewRequest(http.MethodPost, "/hook", bytes.NewReader([]byte(samplePayload)))
+	ev, err := ReadUnverified(req)
 	if err != nil {
-		t.Fatalf("Read with empty secret: %v", err)
+		t.Fatalf("ReadUnverified: %v", err)
 	}
 	if ev.WebhookEvent != EventIssueUpdated {
 		t.Errorf("WebhookEvent = %q", ev.WebhookEvent)
