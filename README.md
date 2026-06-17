@@ -55,11 +55,12 @@ ctx := context.Background()
 // Fetch an issue (the second argument is an optional *GetIssueParams for query options).
 issue, err := c.Issues.GetIssue(ctx, "PROJ-123", nil)
 
-// Create an issue.
+// Create an issue. Field values are a dynamic map (the set is instance-specific);
+// the By* helpers build the reference shapes Jira expects.
 created, err := c.Issues.CreateIssue(ctx, jira.IssueUpdateDetails{
     Fields: map[string]any{
-        "project":   map[string]any{"key": "PROJ"},
-        "issuetype": map[string]any{"name": "Task"},
+        "project":   jira.ByKey("PROJ"),
+        "issuetype": jira.ByName("Task"),
         "summary":   "Generated from jira-go",
     },
 }, nil)
@@ -77,6 +78,32 @@ for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLAll(ctx, o
 Every paginated endpoint has an `…All` iterator alongside the single-page method —
 offset (`PageBean`), token-cursor, and cursor-in-the-body POST endpoints all iterate
 the same way.
+
+### Dynamic issue fields
+
+Issue fields are an open map (`map[string]any`): the set is instance-specific (custom
+fields), so the API does not type it. Read individual values with `jira.FieldValue[T]` —
+it works for system and custom fields alike, you name the type:
+
+```go
+issue, _ := c.Issues.GetIssue(ctx, "PROJ-123", &jira.GetIssueParams{
+    Fields: []string{"summary", "status", "customfield_10016"},
+})
+summary, _ := jira.FieldValue[string](issue.Fields, "summary")
+status, _  := jira.FieldValue[jira.StatusDetails](issue.Fields, "status")
+points, err := jira.FieldValue[float64](issue.Fields, "customfield_10016")
+if errors.Is(err, jira.ErrFieldAbsent) {
+    // not requested, or null on this issue
+}
+```
+
+On write, `jira.ByKey`/`ByID`/`ByName`/`ByAccountID` build the reference shapes Jira
+expects, and `jira.Ptr` takes a pointer to a literal for the optional `*T` fields and
+params:
+
+```go
+c.Issues.GetIssue(ctx, "PROJ-123", &jira.GetIssueParams{FailFast: jira.Ptr(false)})
+```
 
 ### Error handling
 
