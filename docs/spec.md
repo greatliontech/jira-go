@@ -283,23 +283,33 @@ Encoded at the strongest artifact the stage affords (test > golden > compile gat
   status code and decoded `ErrorCollection`. *Violation:* callers cannot distinguish error
   classes. *Enforced:* transport test feeding 4xx/5xx bodies.
 
-## 8. Out of scope for v0 (tracked, not silently dropped)
+## 8. Ergonomic layers over the generated surface
 
-Each item below is a deliberate deferral filed as an issue doc under `docs/issues/`, not a
-silent gap. They do not narrow the generated **surface** (all operations/fields are still
-emitted); they defer *ergonomic* layers on top:
+The generated surface emits every operation and field. On top of it the client shapes the
+endpoints the spec models poorly into idiomatic Go — this is the point of the IR: inject the
+knowledge the spec lacks rather than reproduce its quirks.
 
-- **Typed ADF (Atlassian Document Format).** Comment/description bodies are untyped
-  free-form objects in the spec and resolve to `any`/`json.RawMessage`; a typed ADF builder
-  is a separate effort.
-- **OAuth2 token acquisition/refresh.** The runtime consumes an access token; the 3LO
-  authorization-code dance and refresh are the caller's responsibility for v0.
-- **Webhooks / Connect callbacks.** Not modeled from this REST document.
+- **Typed ADF (Atlassian Document Format).** Description/comment bodies are untyped in the
+  spec (`any`). The `jira/adf` package builds ADF documents (`adf.Doc`, `adf.Paragraph`,
+  marks, …); an `adf.Node` marshals to ADF JSON and drops into any ADF field.
+- **Typed multipart upload.** The multipart body is modeled from its schema: file-array
+  bodies become `…(files ...FileUpload)`, object bodies become typed form-field params. The
+  client builds the multipart body and sets `X-Atlassian-Token: no-check`.
+- **Async tasks.** A `303`-with-`Location` operation returns a pollable `*AsyncTask`; the
+  transport does not follow redirects (also avoids replaying `Authorization` cross-origin).
+- **Body-cursor pagination.** POST endpoints whose cursor rides in the request body get an
+  `…All` iterator alongside the offset and query-token shapes.
+- **OAuth2 token refresh.** `OAuth2Source` pulls a fresh token per request from a caller
+  source. The interactive authorization-code consent that first mints a token runs in the
+  caller's application — a browser redirect cannot live in a headless library.
+
+Webhook *registration* endpoints are generated like any other operation; *receiving* and
+parsing webhook deliveries has no schema in this REST document and is a server concern, so
+it is not modeled.
 
 ## 9. Conformance
 
 The implementation is conformant when: the generator regenerates the full `jira` package
 deterministically from the vendored spec; `task check` (build + vet + test, race) is green;
-the golden public-API snapshot is current; invariants I-REF, I-COVER, I-DET, I-COMPILE,
-I-NAME, I-READONLY, I-ERR are all enforced and passing; and every §8 deferral has a filed
-issue doc.
+the golden public-API snapshot is current; and invariants I-REF, I-COVER, I-DET, I-COMPILE,
+I-NAME, I-READONLY, I-ERR are all enforced and passing.

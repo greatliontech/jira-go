@@ -7,7 +7,7 @@ document through an intermediate representation we control, so the surface is Go
 rather than a mechanical transliteration. The generator lives in [`cmd/jiragen`](cmd/jiragen);
 the hand-written runtime lives in [`internal/`](internal/).
 
-Coverage: all 99 API tags — **583 methods**, **1438 types**, **71 auto-pagination iterators**.
+Coverage: all 99 API tags — **583 methods**, **1438 types**, **73 auto-pagination iterators**.
 
 ## Install
 
@@ -56,7 +56,7 @@ created, err := c.Issues.CreateIssue(ctx, jira.IssueUpdateDetails{
 }, nil)
 
 // Search with JQL and iterate every matching issue across pages (Go 1.23 range-over-func).
-opts := &jira.SearchAndReconsileIssuesUsingJQLParams{Jql: "project = PROJ ORDER BY created DESC"}
+opts := &jira.SearchAndReconsileIssuesUsingJQLParams{JQL: "project = PROJ ORDER BY created DESC"}
 for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLAll(ctx, opts) {
     if err != nil {
         log.Fatal(err)
@@ -64,6 +64,10 @@ for issue, err := range c.IssueSearch.SearchAndReconsileIssuesUsingJQLAll(ctx, o
     fmt.Println(issue.Key)
 }
 ```
+
+Every paginated endpoint has an `…All` iterator alongside the single-page method —
+offset (`PageBean`), token-cursor, and cursor-in-the-body POST endpoints all iterate
+the same way.
 
 ### Error handling
 
@@ -88,14 +92,70 @@ due := jira.DateTime{Time: time.Now().Add(48 * time.Hour)}
 fmt.Println(issue.Fields) // server-populated fields are a free-form map[string]any
 ```
 
-## Notes and limitations (v0)
+### Rich text (ADF)
 
-- **ADF**: comment/description bodies use Atlassian Document Format, which the spec leaves
-  untyped — those fields are `any` / `map[string]any`. A typed ADF builder is future work.
-- **Attachment upload / multipart**: the spec models these awkwardly, so the generated
-  methods take a pre-built body: `(body io.Reader, contentType string)`.
-- **OAuth2**: the runtime consumes an access token; the authorization-code flow and refresh
-  are the caller's responsibility.
+Description and comment bodies use Atlassian Document Format. The spec leaves those fields
+untyped (`any`), so build them with the [`jira/adf`](jira/adf) package:
+
+```go
+import "github.com/greatliontech/jira-go/jira/adf"
+
+body := adf.Doc(
+    adf.Paragraph(
+        adf.Text("Shipped "),
+        adf.Strong(adf.Text("v1.0")),
+        adf.Text(" — see "),
+        adf.Link("https://example.com", adf.Text("the notes")),
+    ),
+)
+comment := jira.Comment{Body: body}
+```
+
+An `adf.Node` marshals straight to ADF JSON, so it drops into any ADF field.
+
+### Attachments
+
+File uploads are typed; the client builds the multipart body and the XSRF header:
+
+```go
+f, _ := os.Open("report.pdf")
+defer f.Close()
+atts, err := c.IssueAttachments.AddAttachment(ctx, "PROJ-1",
+    jira.FileUpload{Name: "report.pdf", Content: f})
+```
+
+### Async operations
+
+Operations Jira runs asynchronously (it answers with `303` and a task `Location`) return a
+pollable `*jira.AsyncTask`:
+
+```go
+task, err := c.IssueFields.DeleteCustomField(ctx, "customfield_10000")
+if err != nil {
+    return err
+}
+progress, err := c.Tasks.GetTask(ctx, task.TaskID())
+```
+
+### OAuth2 token refresh
+
+`OAuth2(token)` attaches a static token. When the token rotates, use `OAuth2Source` — it
+pulls a fresh token from your source on every request:
+
+```go
+c, _ := jira.New(jira.CloudBaseURL(cloudID), jira.OAuth2Source(
+    func(ctx context.Context) (string, error) { return tokenSource.Token() },
+))
+```
+
+The interactive authorization-code consent that first mints a token runs in your
+application — a browser redirect cannot live in a client library.
+
+### Not modeled
+
+Webhook *registration* endpoints are generated like any other; *receiving* and parsing
+webhook deliveries is a server concern with no schema in this REST document, so it is not
+modeled here.
 
 ## Development
 
