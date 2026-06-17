@@ -1,9 +1,18 @@
 package jira
 
 import (
+	"context"
+
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/clientcredentials"
+
 	"github.com/greatliontech/jira-go/internal/core"
 	"github.com/greatliontech/jira-go/internal/transport"
 )
+
+// atlassianTokenURL is Atlassian's OAuth 2.0 token endpoint, used by the
+// client-credentials (2LO) grant.
+const atlassianTokenURL = "https://auth.atlassian.com/oauth/token"
 
 // Authenticator attaches Jira Cloud credentials to an outgoing request.
 // Most callers use the BasicAuth or OAuth2 options rather than
@@ -49,6 +58,62 @@ type TokenSource = core.TokenSource
 // consent that first mints the token still belongs in your application.
 func OAuth2Source(src TokenSource) Option {
 	return WithAuth(core.BearerTokenSource(src))
+}
+
+// ClientCredentials authenticates with the OAuth 2.0 (2LO) client-credentials
+// grant — a service account acting with no user. It exchanges clientID and
+// clientSecret for a bearer access token at Atlassian's token endpoint
+// (https://auth.atlassian.com/oauth/token), then caches the token and
+// refreshes it near expiry. Pair it with CloudBaseURL.
+//
+// Unlike OAuth2 / OAuth2Source there is no interactive consent — the grant is
+// fully non-interactive, so this is the option for unattended automation:
+//
+//	c, err := jira.New(
+//		jira.CloudBaseURL(cloudID),
+//		jira.ClientCredentials(clientID, clientSecret),
+//	)
+func ClientCredentials(clientID, clientSecret string, opts ...ClientCredentialsOption) Option {
+	cfg := ccConfig{tokenURL: atlassianTokenURL}
+	for _, o := range opts {
+		o(&cfg)
+	}
+	cc := &clientcredentials.Config{
+		ClientID:     clientID,
+		ClientSecret: clientSecret,
+		TokenURL:     cfg.tokenURL,
+		Scopes:       cfg.scopes,
+		AuthStyle:    oauth2.AuthStyleInParams, // client_id/secret in the form body
+	}
+	// ReuseTokenSource (under TokenSource) caches the token and is safe for
+	// concurrent use; it refetches only when the current token is near expiry.
+	ts := cc.TokenSource(context.Background())
+	return OAuth2Source(func(ctx context.Context) (string, error) {
+		t, err := ts.Token()
+		if err != nil {
+			return "", err
+		}
+		return t.AccessToken, nil
+	})
+}
+
+// ClientCredentialsOption customizes the [ClientCredentials] grant.
+type ClientCredentialsOption func(*ccConfig)
+
+type ccConfig struct {
+	tokenURL string
+	scopes   []string
+}
+
+// ClientCredentialsTokenURL overrides the OAuth 2.0 token endpoint (default
+// https://auth.atlassian.com/oauth/token).
+func ClientCredentialsTokenURL(tokenURL string) ClientCredentialsOption {
+	return func(c *ccConfig) { c.tokenURL = tokenURL }
+}
+
+// ClientCredentialsScopes sets the OAuth 2.0 scopes requested for the grant.
+func ClientCredentialsScopes(scopes ...string) ClientCredentialsOption {
+	return func(c *ccConfig) { c.scopes = scopes }
 }
 
 // WithAuth installs a custom [Authenticator]. Prefer BasicAuth or OAuth2

@@ -17,7 +17,7 @@ go get github.com/greatliontech/jira-go/jira
 
 ## Authentication
 
-Jira Cloud has two access modes; pair one base-URL option with one auth option:
+Pair one base-URL option with one auth option:
 
 ```go
 import "github.com/greatliontech/jira-go/jira"
@@ -30,13 +30,21 @@ c, err := jira.New(
 )
 
 // OAuth 2.0 (3LO) against https://api.atlassian.com/ex/jira/{cloudID}.
-// You supply (and refresh) the access token; resolve the cloud id via
-// https://api.atlassian.com/oauth/token/accessible-resources.
+// You supply the access token (OAuth2Source refreshes it — see below).
 c, err := jira.New(
     jira.CloudBaseURL(cloudID),
     jira.OAuth2(accessToken),
 )
+
+// OAuth 2.0 (2LO) client-credentials — a service account, no user, fully
+// unattended. The client mints, caches, and refreshes the token for you.
+c, err := jira.New(
+    jira.CloudBaseURL(cloudID),
+    jira.ClientCredentials(clientID, clientSecret),
+)
 ```
+
+Resolve the `cloudID` via `https://api.atlassian.com/oauth/token/accessible-resources`.
 
 ## Usage
 

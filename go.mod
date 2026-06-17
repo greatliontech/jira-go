@@ -2,7 +2,10 @@ module github.com/greatliontech/jira-go
 
 go 1.26.4
 
-require github.com/getkin/kin-openapi v0.135.0
+require (
+	github.com/getkin/kin-openapi v0.135.0
+	golang.org/x/oauth2 v0.36.0
+)
 
 require (
 	github.com/go-openapi/jsonpointer v0.21.0 // indirect

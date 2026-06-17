@@ -300,8 +300,10 @@ knowledge the spec lacks rather than reproduce its quirks.
 - **Body-cursor pagination.** POST endpoints whose cursor rides in the request body get an
   `…All` iterator alongside the offset and query-token shapes.
 - **OAuth2 token refresh.** `OAuth2Source` pulls a fresh token per request from a caller
-  source. The interactive authorization-code consent that first mints a token runs in the
-  caller's application — a browser redirect cannot live in a headless library.
+  source. `ClientCredentials` implements the 2LO (service-account) grant outright — it
+  mints, caches, and refreshes the token via `golang.org/x/oauth2`. Only the 3LO
+  interactive authorization-code consent runs in the caller's application; a browser
+  redirect cannot live in a headless library.
 
 Webhook *registration* endpoints are generated like any other operation; *receiving* and
 parsing webhook deliveries has no schema in this REST document and is a server concern, so
