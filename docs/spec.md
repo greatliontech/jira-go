@@ -178,10 +178,14 @@ Both are expressed through one interface:
 ```go
 type Authenticator interface { Apply(*http.Request) error }
 ```
-The base URL is a `Client` option; `BasicAuth` and `OAuth2` are constructors for
-`Authenticator`. Auth and base URL are orthogonal: the caller pairs an authenticator with
-the matching base URL (helpers `jira.SiteBaseURL(site)` and `jira.CloudBaseURL(cloudId)`
-remove the footguns).
+Auth and base URL are orthogonal `Client` options. `BasicAuth(email, apiToken)` and
+`OAuth2(accessToken)` are **Options** that install the matching `Authenticator`;
+`WithAuth(Authenticator)` installs a custom one. The base URL is set by
+`SiteBaseURL(site)` or `CloudBaseURL(cloudId)` (or `BaseURL(raw)` as an escape hatch). The
+caller pairs the matching base-URL and auth options; `New` requires a base-URL option and
+an auth option (options are last-wins, so repeating a kind is harmless).
+Joining an absolute API path onto the base URL is a string concatenation (not
+`url.ResolveReference`) so the cloud base's `/ex/jira/{cloudId}` path prefix is preserved.
 
 ### 4.2 Transport (`internal/transport`)
 - `Do(ctx, method, path, body, out)` — issue an authenticated request, JSON-encode the
