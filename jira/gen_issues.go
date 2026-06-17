@@ -58,6 +58,38 @@ func (s *Issues) GetBulkChangelogs(ctx context.Context, req BulkChangelogRequest
 	return &out, nil
 }
 
+// GetBulkChangelogsAll iterates every page of GetBulkChangelogs, yielding one IssueChangeLog per step.
+// Break out of the range loop to stop early.
+func (s *Issues) GetBulkChangelogsAll(ctx context.Context, req BulkChangelogRequestBean) iter.Seq2[IssueChangeLog, error] {
+	return func(yield func(IssueChangeLog, error) bool) {
+		for {
+			if err := ctx.Err(); err != nil {
+				var zero IssueChangeLog
+				yield(zero, err)
+				return
+			}
+			resp, err := s.GetBulkChangelogs(ctx, req)
+			if err != nil {
+				var zero IssueChangeLog
+				yield(zero, err)
+				return
+			}
+			for _, it := range resp.IssueChangeLogs {
+				if !yield(it, nil) {
+					return
+				}
+			}
+			if len(resp.IssueChangeLogs) == 0 {
+				return
+			}
+			if resp.NextPageToken == "" {
+				return
+			}
+			req.NextPageToken = resp.NextPageToken
+		}
+	}
+}
+
 // GetEvents get events
 //
 // Returns all issue events.

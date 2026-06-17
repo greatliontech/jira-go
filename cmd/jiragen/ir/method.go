@@ -132,6 +132,11 @@ const (
 	// items slice plus nextPageToken (empty/absent when exhausted).
 	// The iterator echoes the token until it is empty.
 	PaginationToken
+	// PaginationBodyToken is cursor paging where the nextPageToken
+	// rides in the request *body* rather than query params (the POST
+	// search / bulk-changelog endpoints). The iterator mutates the
+	// body's token field between pages.
+	PaginationBodyToken
 )
 
 // Pagination describes the iterator emitted as <Method>All.
@@ -156,4 +161,8 @@ type Pagination struct {
 	// Token shape.
 	NextTokenField string // response field carrying the next-page token, e.g. "NextPageToken"
 	NextTokenParam string // opts field echoing the token back, e.g. "NextPageToken"
+
+	// Body-token shape: the field on the request-body struct that carries
+	// the token back (the body param is the method's BodyParam).
+	NextTokenBodyField string
 }

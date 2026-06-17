@@ -168,3 +168,35 @@ func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPost(ctx context.Context, 
 	}
 	return &out, nil
 }
+
+// SearchAndReconsileIssuesUsingJQLPostAll iterates every page of SearchAndReconsileIssuesUsingJQLPost, yielding one IssueBean per step.
+// Break out of the range loop to stop early.
+func (s *IssueSearch) SearchAndReconsileIssuesUsingJQLPostAll(ctx context.Context, req SearchAndReconcileRequestBean) iter.Seq2[IssueBean, error] {
+	return func(yield func(IssueBean, error) bool) {
+		for {
+			if err := ctx.Err(); err != nil {
+				var zero IssueBean
+				yield(zero, err)
+				return
+			}
+			resp, err := s.SearchAndReconsileIssuesUsingJQLPost(ctx, req)
+			if err != nil {
+				var zero IssueBean
+				yield(zero, err)
+				return
+			}
+			for _, it := range resp.Issues {
+				if !yield(it, nil) {
+					return
+				}
+			}
+			if len(resp.Issues) == 0 {
+				return
+			}
+			if resp.NextPageToken == "" {
+				return
+			}
+			req.NextPageToken = resp.NextPageToken
+		}
+	}
+}

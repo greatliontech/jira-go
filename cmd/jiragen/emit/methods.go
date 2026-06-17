@@ -487,6 +487,12 @@ func writePaginationMethod(w *fileWriter, m *ir.Method) {
 		}
 		w.printf("\t\t\tif %s == \"\" {\n\t\t\t\treturn\n\t\t\t}\n", token)
 		w.printf("\t\t\tp.%s = %s\n", p.NextTokenParam, token)
+	case ir.PaginationBodyToken:
+		// The cursor rides in the request body: advance the body param's
+		// token field (passed by value, so the mutation is the iterator's).
+		token := "resp." + p.NextTokenField
+		w.printf("\t\t\tif %s == \"\" {\n\t\t\t\treturn\n\t\t\t}\n", token)
+		w.printf("\t\t\t%s.%s = %s\n", m.BodyParam.Name, p.NextTokenBodyField, token)
 	}
 	w.write("\t\t}\n\t}\n}\n\n")
 }

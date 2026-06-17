@@ -24,20 +24,43 @@ func (b *Builder) finalizePagination() {
 //
 // Returns nil when neither shape applies.
 func (b *Builder) detectPagination(m *ir.Method) *ir.Pagination {
-	if m.OptsParam == nil || m.Returns == nil || !m.Returns.IsNamed() {
+	if m.Returns == nil || !m.Returns.IsNamed() {
 		return nil
 	}
 	resp := b.declByName[m.Returns.Name]
 	if resp == nil || resp.Kind != ir.DeclStruct {
 		return nil
 	}
+	// itemsField may be empty for a nested-page response (items live one
+	// level down); each shape below re-checks what it needs.
+	itemsField, itemType := pageItemsField(resp)
+
+	// Body-cursor: the next-page token rides in the request body (the POST
+	// search / bulk-changelog endpoints), not in query params. The iterator
+	// mutates the body's token field between pages.
+	if m.BodyParam != nil && itemsField != "" {
+		if body := b.declFromParamsType(m.BodyParam.Type); body != nil {
+			bodyTok := fieldGoName(body, "nextPageToken")
+			nextField := fieldGoName(resp, "nextPageToken")
+			if bodyTok != "" && nextField != "" {
+				return &ir.Pagination{
+					Shape:              ir.PaginationBodyToken,
+					ItemType:           itemType,
+					ItemsField:         itemsField,
+					NextTokenField:     nextField,
+					NextTokenBodyField: bodyTok,
+				}
+			}
+		}
+	}
+
+	if m.OptsParam == nil {
+		return nil
+	}
 	params := b.declFromParamsType(m.OptsParam.Type)
 	if params == nil {
 		return nil
 	}
-	// itemsField may be empty for a nested-page response (items live one
-	// level down); each shape below re-checks what it needs.
-	itemsField, itemType := pageItemsField(resp)
 
 	// Token shape takes precedence: when both a token and startAt are
 	// present (some endpoints offer both), prefer the cursor.

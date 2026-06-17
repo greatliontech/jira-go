@@ -1316,6 +1316,7 @@ func (*IssueSearch) MatchIssues(ctx context.Context, req IssuesAndJqlqueries) (*
 func (*IssueSearch) SearchAndReconsileIssuesUsingJQL(ctx context.Context, opts *SearchAndReconsileIssuesUsingJQLParams) (*SearchAndReconcileResults, error)
 func (*IssueSearch) SearchAndReconsileIssuesUsingJQLAll(ctx context.Context, opts *SearchAndReconsileIssuesUsingJQLParams) iter.Seq2[IssueBean, error]
 func (*IssueSearch) SearchAndReconsileIssuesUsingJQLPost(ctx context.Context, req SearchAndReconcileRequestBean) (*SearchAndReconcileResults, error)
+func (*IssueSearch) SearchAndReconsileIssuesUsingJQLPostAll(ctx context.Context, req SearchAndReconcileRequestBean) iter.Seq2[IssueBean, error]
 func (*IssueSecurityLevel) GetIssueSecurityLevel(ctx context.Context, id string) (*SecurityLevel, error)
 func (*IssueSecurityLevel) GetIssueSecurityLevelMembers(ctx context.Context, issueSecuritySchemeID int64, opts *GetIssueSecurityLevelMembersParams) (*PageBeanIssueSecurityLevelMember, error)
 func (*IssueSecurityLevel) GetIssueSecurityLevelMembersAll(ctx context.Context, issueSecuritySchemeID int64, opts *GetIssueSecurityLevelMembersParams) iter.Seq2[IssueSecurityLevelMember, error]
@@ -1416,6 +1417,7 @@ func (*Issues) DoTransition(ctx context.Context, issueIDOrKey string, req IssueU
 func (*Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (*any, error)
 func (*Issues) ExportArchivedIssues(ctx context.Context, req ArchivedIssuesFilterRequest) (*ExportArchivedIssuesTaskProgressResponse, error)
 func (*Issues) GetBulkChangelogs(ctx context.Context, req BulkChangelogRequestBean) (*BulkChangelogResponseBean, error)
+func (*Issues) GetBulkChangelogsAll(ctx context.Context, req BulkChangelogRequestBean) iter.Seq2[IssueChangeLog, error]
 func (*Issues) GetChangeLogs(ctx context.Context, issueIDOrKey string, opts *GetChangeLogsParams) (*PageBeanChangelog, error)
 func (*Issues) GetChangeLogsAll(ctx context.Context, issueIDOrKey string, opts *GetChangeLogsParams) iter.Seq2[Changelog, error]
 func (*Issues) GetChangeLogsByIds(ctx context.Context, issueIDOrKey string, req IssueChangelogIds) (*PageOfChangelogs, error)
