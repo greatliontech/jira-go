@@ -160,11 +160,35 @@ c, _ := jira.New(jira.CloudBaseURL(cloudID), jira.OAuth2Source(
 The interactive authorization-code consent that first mints a token runs in your
 application — a browser redirect cannot live in a client library.
 
-### Not modeled
+### Webhooks
 
-Webhook *registration* endpoints are generated like any other; *receiving* and parsing
-webhook deliveries is a server concern with no schema in this REST document, so it is not
-modeled here.
+Two distinct things. The dynamic-webhook **registration** REST API (`c.Webhooks.*`) is
+generated like any other resource — but it is **app-only** (the spec: *"Only Connect and
+OAuth 2.0 apps can register and manage webhooks"*), so it is not usable with a Basic API
+token or 2LO service account.
+
+For a non-app integration you configure a webhook in the Jira UI (Settings → System →
+WebHooks) pointing at your server, and **receive** deliveries with the
+[`pkg/webhook`](pkg/webhook) package:
+
+```go
+import "github.com/greatliontech/jira-go/pkg/webhook"
+
+func handler(w http.ResponseWriter, r *http.Request) {
+    ev, err := webhook.Read(r, secret) // verifies X-Hub-Signature, then parses
+    if err != nil {
+        http.Error(w, "invalid webhook", http.StatusBadRequest)
+        return
+    }
+    switch ev.WebhookEvent {
+    case webhook.EventIssueUpdated:
+        issue, _ := ev.Issue()  // *jira.IssueBean — reuses the generated types
+    }
+}
+```
+
+Set a **Secret** on the webhook and Jira Cloud signs the body (HMAC-SHA256, `X-Hub-Signature`);
+`Read`/`Verify` check it with a constant-time compare. Pass an empty secret to skip.
 
 ## Development
 
