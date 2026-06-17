@@ -4194,6 +4194,30 @@ type CustomFieldContextDefaultValueUpdate struct {
 	DefaultValues []CustomFieldContextDefaultValue `json:"defaultValues,omitempty"`
 }
 
+// UnmarshalJSON decodes CustomFieldContextDefaultValueUpdate, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *CustomFieldContextDefaultValueUpdate) UnmarshalJSON(data []byte) error {
+	type alias CustomFieldContextDefaultValueUpdate
+	aux := struct {
+		*alias
+		DefaultValues []json.RawMessage `json:"defaultValues"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.DefaultValues != nil {
+		v.DefaultValues = make([]CustomFieldContextDefaultValue, 0, len(aux.DefaultValues))
+		for _, raw := range aux.DefaultValues {
+			u, err := decodeCustomFieldContextDefaultValue(raw)
+			if err != nil {
+				return err
+			}
+			v.DefaultValues = append(v.DefaultValues, u)
+		}
+	}
+	return nil
+}
+
 // CustomFieldContextOption details of the custom field options for a context.
 type CustomFieldContextOption struct {
 	// Whether the option is disabled.
@@ -5899,6 +5923,27 @@ type FieldValueClause struct {
 	Operator FieldValueClauseOperator `json:"operator"`
 }
 
+// UnmarshalJSON decodes FieldValueClause, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *FieldValueClause) UnmarshalJSON(data []byte) error {
+	type alias FieldValueClause
+	aux := struct {
+		*alias
+		Operand json.RawMessage `json:"operand"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if len(aux.Operand) > 0 {
+		u, err := decodeJQLQueryClauseOperand(aux.Operand)
+		if err != nil {
+			return err
+		}
+		v.Operand = u
+	}
+	return nil
+}
+
 // FieldWasClauseOperator the operator between the field and operand.
 type FieldWasClauseOperator string
 
@@ -5922,6 +5967,27 @@ type FieldWasClause struct {
 
 	// The list of time predicates.
 	Predicates []JQLQueryClauseTimePredicate `json:"predicates"`
+}
+
+// UnmarshalJSON decodes FieldWasClause, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *FieldWasClause) UnmarshalJSON(data []byte) error {
+	type alias FieldWasClause
+	aux := struct {
+		*alias
+		Operand json.RawMessage `json:"operand"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if len(aux.Operand) > 0 {
+		u, err := decodeJQLQueryClauseOperand(aux.Operand)
+		if err != nil {
+			return err
+		}
+		v.Operand = u
+	}
+	return nil
 }
 
 // Fields key fields from the linked issue.
@@ -8802,6 +8868,30 @@ type JiraExpressionEvalContextBean struct {
 	Sprint int64 `json:"sprint,omitempty"`
 }
 
+// UnmarshalJSON decodes JiraExpressionEvalContextBean, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *JiraExpressionEvalContextBean) UnmarshalJSON(data []byte) error {
+	type alias JiraExpressionEvalContextBean
+	aux := struct {
+		*alias
+		Custom []json.RawMessage `json:"custom"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.Custom != nil {
+		v.Custom = make([]CustomContextVariable, 0, len(aux.Custom))
+		for _, raw := range aux.Custom {
+			u, err := decodeCustomContextVariable(raw)
+			if err != nil {
+				return err
+			}
+			v.Custom = append(v.Custom, u)
+		}
+	}
+	return nil
+}
+
 type JiraExpressionEvalRequestBean struct {
 	// The context in which the Jira expression is evaluated.
 	Context *JiraExpressionEvalContextBean `json:"context,omitempty"`
@@ -8834,6 +8924,30 @@ type JiraExpressionEvaluateContextBean struct {
 
 	// The ID of the sprint that is available under the `sprint` variable when evaluating the expression.
 	Sprint int64 `json:"sprint,omitempty"`
+}
+
+// UnmarshalJSON decodes JiraExpressionEvaluateContextBean, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *JiraExpressionEvaluateContextBean) UnmarshalJSON(data []byte) error {
+	type alias JiraExpressionEvaluateContextBean
+	aux := struct {
+		*alias
+		Custom []json.RawMessage `json:"custom"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.Custom != nil {
+		v.Custom = make([]CustomContextVariable, 0, len(aux.Custom))
+		for _, raw := range aux.Custom {
+			u, err := decodeCustomContextVariable(raw)
+			if err != nil {
+				return err
+			}
+			v.Custom = append(v.Custom, u)
+		}
+	}
+	return nil
 }
 
 // JiraExpressionEvaluateRequestBean the request to evaluate a Jira expression. This bean will be replacing `JiraExpressionEvaluateRequest` as part of new `evaluate` endpoint
@@ -9537,6 +9651,27 @@ type JQLQueryClause struct {
 	Predicates []JQLQueryClauseTimePredicate `json:"predicates,omitempty"`
 }
 
+// UnmarshalJSON decodes JQLQueryClause, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *JQLQueryClause) UnmarshalJSON(data []byte) error {
+	type alias JQLQueryClause
+	aux := struct {
+		*alias
+		Operand json.RawMessage `json:"operand"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if len(aux.Operand) > 0 {
+		u, err := decodeJQLQueryClauseOperand(aux.Operand)
+		if err != nil {
+			return err
+		}
+		v.Operand = u
+	}
+	return nil
+}
+
 // JQLQueryClauseOperand details of an operand in a JQL clause.
 // Variants:
 //
@@ -9616,6 +9751,27 @@ type JQLQueryClauseTimePredicate struct {
 
 	// The operator between the field and the operand.
 	Operator JqlqueryClauseTimePredicateOperator `json:"operator"`
+}
+
+// UnmarshalJSON decodes JQLQueryClauseTimePredicate, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *JQLQueryClauseTimePredicate) UnmarshalJSON(data []byte) error {
+	type alias JQLQueryClauseTimePredicate
+	aux := struct {
+		*alias
+		Operand json.RawMessage `json:"operand"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if len(aux.Operand) > 0 {
+		u, err := decodeJQLQueryClauseOperand(aux.Operand)
+		if err != nil {
+			return err
+		}
+		v.Operand = u
+	}
+	return nil
 }
 
 // JQLQueryField a field used in a JQL query. See [Advanced searching - fields reference](https://confluence.atlassian.com/x/dAiiLQ) for more information about fields in JQL queries.
@@ -9992,6 +10148,30 @@ type ListOperand struct {
 }
 
 func (ListOperand) isJQLQueryClauseOperand() {}
+
+// UnmarshalJSON decodes ListOperand, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *ListOperand) UnmarshalJSON(data []byte) error {
+	type alias ListOperand
+	aux := struct {
+		*alias
+		Values []json.RawMessage `json:"values"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.Values != nil {
+		v.Values = make([]JQLQueryUnitaryOperand, 0, len(aux.Values))
+		for _, raw := range aux.Values {
+			u, err := decodeJQLQueryUnitaryOperand(raw)
+			if err != nil {
+				return err
+			}
+			v.Values = append(v.Values, u)
+		}
+	}
+	return nil
+}
 
 type ListWrapperCallbackApplicationRole struct {
 }
@@ -11512,6 +11692,30 @@ type PageBeanCustomFieldContextDefaultValue struct {
 	//
 	// Read-only: populated by the server; any value sent by the client is ignored.
 	Values []CustomFieldContextDefaultValue `json:"values,omitempty"`
+}
+
+// UnmarshalJSON decodes PageBeanCustomFieldContextDefaultValue, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *PageBeanCustomFieldContextDefaultValue) UnmarshalJSON(data []byte) error {
+	type alias PageBeanCustomFieldContextDefaultValue
+	aux := struct {
+		*alias
+		Values []json.RawMessage `json:"values"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.Values != nil {
+		v.Values = make([]CustomFieldContextDefaultValue, 0, len(aux.Values))
+		for _, raw := range aux.Values {
+			u, err := decodeCustomFieldContextDefaultValue(raw)
+			if err != nil {
+				return err
+			}
+			v.Values = append(v.Values, u)
+		}
+	}
+	return nil
 }
 
 // PageBeanCustomFieldContextOption a page of items.
@@ -21041,6 +21245,30 @@ func (v WorkflowCompoundCondition) MarshalJSON() ([]byte, error) {
 	})
 }
 
+// UnmarshalJSON decodes WorkflowCompoundCondition, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *WorkflowCompoundCondition) UnmarshalJSON(data []byte) error {
+	type alias WorkflowCompoundCondition
+	aux := struct {
+		*alias
+		Conditions []json.RawMessage `json:"conditions"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if aux.Conditions != nil {
+		v.Conditions = make([]WorkflowCondition, 0, len(aux.Conditions))
+		for _, raw := range aux.Conditions {
+			u, err := decodeWorkflowCondition(raw)
+			if err != nil {
+				return err
+			}
+			v.Conditions = append(v.Conditions, u)
+		}
+	}
+	return nil
+}
+
 // WorkflowCondition the workflow transition rule conditions tree.
 // Variants:
 //
@@ -21531,6 +21759,27 @@ type WorkflowRules struct {
 
 	// The workflow validators.
 	Validators []WorkflowTransitionRule `json:"validators,omitempty"`
+}
+
+// UnmarshalJSON decodes WorkflowRules, routing its union-typed field(s) through
+// their dispatch decoder (encoding/json cannot populate an interface).
+func (v *WorkflowRules) UnmarshalJSON(data []byte) error {
+	type alias WorkflowRules
+	aux := struct {
+		*alias
+		ConditionsTree json.RawMessage `json:"conditionsTree"`
+	}{alias: (*alias)(v)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	if len(aux.ConditionsTree) > 0 {
+		u, err := decodeWorkflowCondition(aux.ConditionsTree)
+		if err != nil {
+			return err
+		}
+		v.ConditionsTree = u
+	}
+	return nil
 }
 
 // WorkflowRulesSearch details of the workflow and its transition rules.
@@ -22866,12 +23115,12 @@ type UpdateMultipleCustomFieldValuesParams struct {
 	// Whether to generate a changelog for this update.
 	//
 	// Default: true.
-	GenerateChangelog bool `json:"generateChangelog,omitempty"`
+	GenerateChangelog *bool `json:"generateChangelog,omitempty"`
 
 	// Whether to generate app events for this update. Suppresses Forge, Connect, OAuth 2.0, and admin-configured webhooks (registered via the Jira admin UI). Note: Suppressing events means that "issue updated" events will not be emitted for your app or any other apps installed in Jira. This may cause other apps to retain stale data for the updated field, resulting in potentially confusing behaviour. We do not recommend using this flag in a Marketplace app as it may result in incompatibilities with other apps that depend on up-to-date issue data.
 	//
 	// Default: true.
-	GenerateAppEvents bool `json:"generateAppEvents,omitempty"`
+	GenerateAppEvents *bool `json:"generateAppEvents,omitempty"`
 }
 
 // encode serializes UpdateMultipleCustomFieldValuesParams into URL query values.
@@ -22880,11 +23129,11 @@ func (p *UpdateMultipleCustomFieldValuesParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.GenerateChangelog {
-		q.Set("generateChangelog", strconv.FormatBool(p.GenerateChangelog))
+	if p.GenerateChangelog != nil {
+		q.Set("generateChangelog", strconv.FormatBool(*p.GenerateChangelog))
 	}
-	if p.GenerateAppEvents {
-		q.Set("generateAppEvents", strconv.FormatBool(p.GenerateAppEvents))
+	if p.GenerateAppEvents != nil {
+		q.Set("generateAppEvents", strconv.FormatBool(*p.GenerateAppEvents))
 	}
 	return q
 }
@@ -22970,12 +23219,12 @@ type UpdateCustomFieldValueParams struct {
 	// Whether to generate a changelog for this update.
 	//
 	// Default: true.
-	GenerateChangelog bool `json:"generateChangelog,omitempty"`
+	GenerateChangelog *bool `json:"generateChangelog,omitempty"`
 
 	// Whether to generate app events for this update. Suppresses Forge, Connect, OAuth 2.0, and admin-configured webhooks (registered via the Jira admin UI). Note: Suppressing events means that "issue updated" events will not be emitted for your app or any other apps installed in Jira. This may cause other apps to retain stale data for the updated field, resulting in potentially confusing behaviour. We do not recommend using this flag in a Marketplace app as it may result in incompatibilities with other apps that depend on up-to-date issue data.
 	//
 	// Default: true.
-	GenerateAppEvents bool `json:"generateAppEvents,omitempty"`
+	GenerateAppEvents *bool `json:"generateAppEvents,omitempty"`
 }
 
 // encode serializes UpdateCustomFieldValueParams into URL query values.
@@ -22984,11 +23233,11 @@ func (p *UpdateCustomFieldValueParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.GenerateChangelog {
-		q.Set("generateChangelog", strconv.FormatBool(p.GenerateChangelog))
+	if p.GenerateChangelog != nil {
+		q.Set("generateChangelog", strconv.FormatBool(*p.GenerateChangelog))
 	}
-	if p.GenerateAppEvents {
-		q.Set("generateAppEvents", strconv.FormatBool(p.GenerateAppEvents))
+	if p.GenerateAppEvents != nil {
+		q.Set("generateAppEvents", strconv.FormatBool(*p.GenerateAppEvents))
 	}
 	return q
 }
@@ -23028,7 +23277,7 @@ type GetAttachmentContentParams struct {
 	// Whether a redirect is provided for the attachment download. Clients that do not automatically follow redirects can set this to `false` to avoid making multiple requests to download the attachment.
 	//
 	// Default: true.
-	Redirect bool `json:"redirect,omitempty"`
+	Redirect *bool `json:"redirect,omitempty"`
 }
 
 // encode serializes GetAttachmentContentParams into URL query values.
@@ -23037,8 +23286,8 @@ func (p *GetAttachmentContentParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.Redirect {
-		q.Set("redirect", strconv.FormatBool(p.Redirect))
+	if p.Redirect != nil {
+		q.Set("redirect", strconv.FormatBool(*p.Redirect))
 	}
 	return q
 }
@@ -23048,12 +23297,12 @@ type GetAttachmentThumbnailParams struct {
 	// Whether a redirect is provided for the attachment download. Clients that do not automatically follow redirects can set this to `false` to avoid making multiple requests to download the attachment.
 	//
 	// Default: true.
-	Redirect bool `json:"redirect,omitempty"`
+	Redirect *bool `json:"redirect,omitempty"`
 
 	// Whether a default thumbnail is returned when the requested thumbnail is not found.
 	//
 	// Default: true.
-	FallbackToDefault bool `json:"fallbackToDefault,omitempty"`
+	FallbackToDefault *bool `json:"fallbackToDefault,omitempty"`
 
 	// The maximum width to scale the thumbnail to.
 	Width int32 `json:"width,omitempty"`
@@ -23068,11 +23317,11 @@ func (p *GetAttachmentThumbnailParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.Redirect {
-		q.Set("redirect", strconv.FormatBool(p.Redirect))
+	if p.Redirect != nil {
+		q.Set("redirect", strconv.FormatBool(*p.Redirect))
 	}
-	if p.FallbackToDefault {
-		q.Set("fallbackToDefault", strconv.FormatBool(p.FallbackToDefault))
+	if p.FallbackToDefault != nil {
+		q.Set("fallbackToDefault", strconv.FormatBool(*p.FallbackToDefault))
 	}
 	if p.Width != 0 {
 		q.Set("width", strconv.FormatInt(int64(p.Width), 10))
@@ -23648,7 +23897,7 @@ type CreateDashboardParams struct {
 	// Whether admin level permissions are used. It should only be true if the user has *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg)
 	//
 	// Default: false.
-	ExtendAdminPermissions bool `json:"extendAdminPermissions,omitempty"`
+	ExtendAdminPermissions *bool `json:"extendAdminPermissions,omitempty"`
 }
 
 // encode serializes CreateDashboardParams into URL query values.
@@ -23657,8 +23906,8 @@ func (p *CreateDashboardParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ExtendAdminPermissions {
-		q.Set("extendAdminPermissions", strconv.FormatBool(p.ExtendAdminPermissions))
+	if p.ExtendAdminPermissions != nil {
+		q.Set("extendAdminPermissions", strconv.FormatBool(*p.ExtendAdminPermissions))
 	}
 	return q
 }
@@ -23843,7 +24092,7 @@ type UpdateDashboardParams struct {
 	// Whether admin level permissions are used. It should only be true if the user has *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg)
 	//
 	// Default: false.
-	ExtendAdminPermissions bool `json:"extendAdminPermissions,omitempty"`
+	ExtendAdminPermissions *bool `json:"extendAdminPermissions,omitempty"`
 }
 
 // encode serializes UpdateDashboardParams into URL query values.
@@ -23852,8 +24101,8 @@ func (p *UpdateDashboardParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ExtendAdminPermissions {
-		q.Set("extendAdminPermissions", strconv.FormatBool(p.ExtendAdminPermissions))
+	if p.ExtendAdminPermissions != nil {
+		q.Set("extendAdminPermissions", strconv.FormatBool(*p.ExtendAdminPermissions))
 	}
 	return q
 }
@@ -23863,7 +24112,7 @@ type CopyDashboardParams struct {
 	// Whether admin level permissions are used. It should only be true if the user has *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg)
 	//
 	// Default: false.
-	ExtendAdminPermissions bool `json:"extendAdminPermissions,omitempty"`
+	ExtendAdminPermissions *bool `json:"extendAdminPermissions,omitempty"`
 }
 
 // encode serializes CopyDashboardParams into URL query values.
@@ -23872,8 +24121,8 @@ func (p *CopyDashboardParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ExtendAdminPermissions {
-		q.Set("extendAdminPermissions", strconv.FormatBool(p.ExtendAdminPermissions))
+	if p.ExtendAdminPermissions != nil {
+		q.Set("extendAdminPermissions", strconv.FormatBool(*p.ExtendAdminPermissions))
 	}
 	return q
 }
@@ -24198,10 +24447,10 @@ func (p *GetFieldProjectAssociationsParams) ApplyDefaults() {
 // GetContextsForFieldParams query parameters for: Get custom field contexts
 type GetContextsForFieldParams struct {
 	// Whether to return contexts that apply to all issue types.
-	IsAnyIssueType bool `json:"isAnyIssueType,omitempty"`
+	IsAnyIssueType *bool `json:"isAnyIssueType,omitempty"`
 
 	// Whether to return contexts that apply to all projects.
-	IsGlobalContext bool `json:"isGlobalContext,omitempty"`
+	IsGlobalContext *bool `json:"isGlobalContext,omitempty"`
 
 	// The list of context IDs. To include multiple contexts, separate IDs with ampersand: `contextId=10000&contextId=10001`.
 	ContextID []int64 `json:"contextId,omitempty"`
@@ -24223,11 +24472,11 @@ func (p *GetContextsForFieldParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.IsAnyIssueType {
-		q.Set("isAnyIssueType", strconv.FormatBool(p.IsAnyIssueType))
+	if p.IsAnyIssueType != nil {
+		q.Set("isAnyIssueType", strconv.FormatBool(*p.IsAnyIssueType))
 	}
-	if p.IsGlobalContext {
-		q.Set("isGlobalContext", strconv.FormatBool(p.IsGlobalContext))
+	if p.IsGlobalContext != nil {
+		q.Set("isGlobalContext", strconv.FormatBool(*p.IsGlobalContext))
 	}
 	for _, v := range p.ContextID {
 		q.Add("contextId", strconv.FormatInt(int64(v), 10))
@@ -24417,7 +24666,7 @@ type GetOptionsForContextParams struct {
 	// Whether only options are returned.
 	//
 	// Default: false.
-	OnlyOptions bool `json:"onlyOptions,omitempty"`
+	OnlyOptions *bool `json:"onlyOptions,omitempty"`
 
 	// The index of the first item to return in a page of results (page offset).
 	//
@@ -24439,8 +24688,8 @@ func (p *GetOptionsForContextParams) encode() url.Values {
 	if p.OptionID != 0 {
 		q.Set("optionId", strconv.FormatInt(int64(p.OptionID), 10))
 	}
-	if p.OnlyOptions {
-		q.Set("onlyOptions", strconv.FormatBool(p.OnlyOptions))
+	if p.OnlyOptions != nil {
+		q.Set("onlyOptions", strconv.FormatBool(*p.OnlyOptions))
 	}
 	if p.StartAt != 0 {
 		q.Set("startAt", strconv.FormatInt(int64(p.StartAt), 10))
@@ -24706,12 +24955,12 @@ type ReplaceIssueFieldOptionParams struct {
 	// Whether screen security is overridden to enable hidden fields to be edited. Available to Connect and Forge app users with admin permission.
 	//
 	// Default: false.
-	OverrideScreenSecurity bool `json:"overrideScreenSecurity,omitempty"`
+	OverrideScreenSecurity *bool `json:"overrideScreenSecurity,omitempty"`
 
 	// Whether screen security is overridden to enable uneditable fields to be edited. Available to Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes ReplaceIssueFieldOptionParams into URL query values.
@@ -24726,11 +24975,11 @@ func (p *ReplaceIssueFieldOptionParams) encode() url.Values {
 	if p.JQL != "" {
 		q.Set("jql", p.JQL)
 	}
-	if p.OverrideScreenSecurity {
-		q.Set("overrideScreenSecurity", strconv.FormatBool(p.OverrideScreenSecurity))
+	if p.OverrideScreenSecurity != nil {
+		q.Set("overrideScreenSecurity", strconv.FormatBool(*p.OverrideScreenSecurity))
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -24743,7 +24992,7 @@ type CreateFilterParams struct {
 	// EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be created. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideSharePermissions bool `json:"overrideSharePermissions,omitempty"`
+	OverrideSharePermissions *bool `json:"overrideSharePermissions,omitempty"`
 }
 
 // encode serializes CreateFilterParams into URL query values.
@@ -24755,8 +25004,8 @@ func (p *CreateFilterParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.OverrideSharePermissions {
-		q.Set("overrideSharePermissions", strconv.FormatBool(p.OverrideSharePermissions))
+	if p.OverrideSharePermissions != nil {
+		q.Set("overrideSharePermissions", strconv.FormatBool(*p.OverrideSharePermissions))
 	}
 	return q
 }
@@ -24787,7 +25036,7 @@ type GetMyFiltersParams struct {
 	// Include the user's favorite filters in the response.
 	//
 	// Default: false.
-	IncludeFavourites bool `json:"includeFavourites,omitempty"`
+	IncludeFavourites *bool `json:"includeFavourites,omitempty"`
 }
 
 // encode serializes GetMyFiltersParams into URL query values.
@@ -24799,8 +25048,8 @@ func (p *GetMyFiltersParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.IncludeFavourites {
-		q.Set("includeFavourites", strconv.FormatBool(p.IncludeFavourites))
+	if p.IncludeFavourites != nil {
+		q.Set("includeFavourites", strconv.FormatBool(*p.IncludeFavourites))
 	}
 	return q
 }
@@ -24875,12 +25124,12 @@ type GetFiltersPaginatedParams struct {
 	// EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideSharePermissions bool `json:"overrideSharePermissions,omitempty"`
+	OverrideSharePermissions *bool `json:"overrideSharePermissions,omitempty"`
 
 	// When `true` this will perform a case-insensitive substring match for the provided `filterName`. When `false` the filter name will be searched using [full text search syntax](https://support.atlassian.com/jira-software-cloud/docs/search-for-issues-using-the-text-field/).
 	//
 	// Default: false.
-	IsSubstringMatch bool `json:"isSubstringMatch,omitempty"`
+	IsSubstringMatch *bool `json:"isSubstringMatch,omitempty"`
 }
 
 // encode serializes GetFiltersPaginatedParams into URL query values.
@@ -24928,11 +25177,11 @@ func (p *GetFiltersPaginatedParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.OverrideSharePermissions {
-		q.Set("overrideSharePermissions", strconv.FormatBool(p.OverrideSharePermissions))
+	if p.OverrideSharePermissions != nil {
+		q.Set("overrideSharePermissions", strconv.FormatBool(*p.OverrideSharePermissions))
 	}
-	if p.IsSubstringMatch {
-		q.Set("isSubstringMatch", strconv.FormatBool(p.IsSubstringMatch))
+	if p.IsSubstringMatch != nil {
+		q.Set("isSubstringMatch", strconv.FormatBool(*p.IsSubstringMatch))
 	}
 	return q
 }
@@ -24962,7 +25211,7 @@ type GetFilterParams struct {
 	// EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideSharePermissions bool `json:"overrideSharePermissions,omitempty"`
+	OverrideSharePermissions *bool `json:"overrideSharePermissions,omitempty"`
 }
 
 // encode serializes GetFilterParams into URL query values.
@@ -24974,8 +25223,8 @@ func (p *GetFilterParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.OverrideSharePermissions {
-		q.Set("overrideSharePermissions", strconv.FormatBool(p.OverrideSharePermissions))
+	if p.OverrideSharePermissions != nil {
+		q.Set("overrideSharePermissions", strconv.FormatBool(*p.OverrideSharePermissions))
 	}
 	return q
 }
@@ -24988,7 +25237,7 @@ type UpdateFilterParams struct {
 	// EXPERIMENTAL: Whether share permissions are overridden to enable the addition of any share permissions to filters. Available to users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideSharePermissions bool `json:"overrideSharePermissions,omitempty"`
+	OverrideSharePermissions *bool `json:"overrideSharePermissions,omitempty"`
 }
 
 // encode serializes UpdateFilterParams into URL query values.
@@ -25000,8 +25249,8 @@ func (p *UpdateFilterParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.OverrideSharePermissions {
-		q.Set("overrideSharePermissions", strconv.FormatBool(p.OverrideSharePermissions))
+	if p.OverrideSharePermissions != nil {
+		q.Set("overrideSharePermissions", strconv.FormatBool(*p.OverrideSharePermissions))
 	}
 	return q
 }
@@ -25158,7 +25407,7 @@ type GetUsersFromGroupParams struct {
 	// Include inactive users.
 	//
 	// Default: false.
-	IncludeInactiveUsers bool `json:"includeInactiveUsers,omitempty"`
+	IncludeInactiveUsers *bool `json:"includeInactiveUsers,omitempty"`
 
 	// The index of the first item to return in a page of results (page offset).
 	//
@@ -25183,8 +25432,8 @@ func (p *GetUsersFromGroupParams) encode() url.Values {
 	if p.GroupID != "" {
 		q.Set("groupId", p.GroupID)
 	}
-	if p.IncludeInactiveUsers {
-		q.Set("includeInactiveUsers", strconv.FormatBool(p.IncludeInactiveUsers))
+	if p.IncludeInactiveUsers != nil {
+		q.Set("includeInactiveUsers", strconv.FormatBool(*p.IncludeInactiveUsers))
 	}
 	if p.StartAt != 0 {
 		q.Set("startAt", strconv.FormatInt(int64(p.StartAt), 10))
@@ -25291,7 +25540,7 @@ type FindGroupsParams struct {
 	// Whether the search for groups should be case insensitive.
 	//
 	// Default: false.
-	CaseInsensitive bool `json:"caseInsensitive,omitempty"`
+	CaseInsensitive *bool `json:"caseInsensitive,omitempty"`
 
 	// This parameter is no longer available. See the [deprecation notice](https://developer.atlassian.com/cloud/jira/platform/deprecation-notice-user-privacy-api-migration-guide/) for details.
 	UserName string `json:"userName,omitempty"`
@@ -25318,8 +25567,8 @@ func (p *FindGroupsParams) encode() url.Values {
 	if p.MaxResults != 0 {
 		q.Set("maxResults", strconv.FormatInt(int64(p.MaxResults), 10))
 	}
-	if p.CaseInsensitive {
-		q.Set("caseInsensitive", strconv.FormatBool(p.CaseInsensitive))
+	if p.CaseInsensitive != nil {
+		q.Set("caseInsensitive", strconv.FormatBool(*p.CaseInsensitive))
 	}
 	if p.UserName != "" {
 		q.Set("userName", p.UserName)
@@ -25366,7 +25615,7 @@ type FindUsersAndGroupsParams struct {
 	// Whether the user avatar should be returned. If an invalid value is provided, the default value is used.
 	//
 	// Default: false.
-	ShowAvatar bool `json:"showAvatar,omitempty"`
+	ShowAvatar *bool `json:"showAvatar,omitempty"`
 
 	// The custom field ID of the field this request is for.
 	FieldID string `json:"fieldId,omitempty"`
@@ -25385,12 +25634,12 @@ type FindUsersAndGroupsParams struct {
 	// Whether the search for groups should be case insensitive.
 	//
 	// Default: false.
-	CaseInsensitive bool `json:"caseInsensitive,omitempty"`
+	CaseInsensitive *bool `json:"caseInsensitive,omitempty"`
 
 	// Whether Connect app users and groups should be excluded from the search results. If an invalid value is provided, the default value is used.
 	//
 	// Default: false.
-	ExcludeConnectAddons bool `json:"excludeConnectAddons,omitempty"`
+	ExcludeConnectAddons *bool `json:"excludeConnectAddons,omitempty"`
 }
 
 // encode serializes FindUsersAndGroupsParams into URL query values.
@@ -25405,8 +25654,8 @@ func (p *FindUsersAndGroupsParams) encode() url.Values {
 	} else {
 		q.Set("maxResults", strconv.FormatInt(int64((50)), 10))
 	}
-	if p.ShowAvatar {
-		q.Set("showAvatar", strconv.FormatBool(p.ShowAvatar))
+	if p.ShowAvatar != nil {
+		q.Set("showAvatar", strconv.FormatBool(*p.ShowAvatar))
 	}
 	if p.FieldID != "" {
 		q.Set("fieldId", p.FieldID)
@@ -25422,11 +25671,11 @@ func (p *FindUsersAndGroupsParams) encode() url.Values {
 	} else {
 		q.Set("avatarSize", fmt.Sprint((GroupAndUserPickerAvatarSize("xsmall"))))
 	}
-	if p.CaseInsensitive {
-		q.Set("caseInsensitive", strconv.FormatBool(p.CaseInsensitive))
+	if p.CaseInsensitive != nil {
+		q.Set("caseInsensitive", strconv.FormatBool(*p.CaseInsensitive))
 	}
-	if p.ExcludeConnectAddons {
-		q.Set("excludeConnectAddons", strconv.FormatBool(p.ExcludeConnectAddons))
+	if p.ExcludeConnectAddons != nil {
+		q.Set("excludeConnectAddons", strconv.FormatBool(*p.ExcludeConnectAddons))
 	}
 	return q
 }
@@ -25450,7 +25699,7 @@ type CreateIssueParams struct {
 	// Whether the project in which the issue is created is added to the user's **Recently viewed** project list, as shown under **Projects** in Jira. When provided, the issue type and request type are added to the user's history for a project. These values are then used to provide defaults on the issue create screen.
 	//
 	// Default: false.
-	UpdateHistory bool `json:"updateHistory,omitempty"`
+	UpdateHistory *bool `json:"updateHistory,omitempty"`
 }
 
 // encode serializes CreateIssueParams into URL query values.
@@ -25459,8 +25708,8 @@ func (p *CreateIssueParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.UpdateHistory {
-		q.Set("updateHistory", strconv.FormatBool(p.UpdateHistory))
+	if p.UpdateHistory != nil {
+		q.Set("updateHistory", strconv.FormatBool(*p.UpdateHistory))
 	}
 	return q
 }
@@ -25562,7 +25811,7 @@ type GetIssueLimitReportParams struct {
 	// Return issue keys instead of issue ids in the response.
 	//
 	// Default: false.
-	IsReturningKeys bool `json:"isReturningKeys,omitempty"`
+	IsReturningKeys *bool `json:"isReturningKeys,omitempty"`
 }
 
 // encode serializes GetIssueLimitReportParams into URL query values.
@@ -25571,8 +25820,8 @@ func (p *GetIssueLimitReportParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.IsReturningKeys {
-		q.Set("isReturningKeys", strconv.FormatBool(p.IsReturningKeys))
+	if p.IsReturningKeys != nil {
+		q.Set("isReturningKeys", strconv.FormatBool(*p.IsReturningKeys))
 	}
 	return q
 }
@@ -25592,10 +25841,10 @@ type GetIssuePickerResourceParams struct {
 	CurrentProjectID string `json:"currentProjectId,omitempty"`
 
 	// Indicate whether to include subtasks in the suggestions list.
-	ShowSubTasks bool `json:"showSubTasks,omitempty"`
+	ShowSubTasks *bool `json:"showSubTasks,omitempty"`
 
 	// When `currentIssueKey` is a subtask, whether to include the parent issue in the suggestions if it matches the query.
-	ShowSubTaskParent bool `json:"showSubTaskParent,omitempty"`
+	ShowSubTaskParent *bool `json:"showSubTaskParent,omitempty"`
 }
 
 // encode serializes GetIssuePickerResourceParams into URL query values.
@@ -25616,11 +25865,11 @@ func (p *GetIssuePickerResourceParams) encode() url.Values {
 	if p.CurrentProjectID != "" {
 		q.Set("currentProjectId", p.CurrentProjectID)
 	}
-	if p.ShowSubTasks {
-		q.Set("showSubTasks", strconv.FormatBool(p.ShowSubTasks))
+	if p.ShowSubTasks != nil {
+		q.Set("showSubTasks", strconv.FormatBool(*p.ShowSubTasks))
 	}
-	if p.ShowSubTaskParent {
-		q.Set("showSubTaskParent", strconv.FormatBool(p.ShowSubTaskParent))
+	if p.ShowSubTaskParent != nil {
+		q.Set("showSubTaskParent", strconv.FormatBool(*p.ShowSubTaskParent))
 	}
 	return q
 }
@@ -25633,7 +25882,7 @@ type GetIssueParams struct {
 	// Whether fields in `fields` are referenced by keys rather than IDs. This parameter is useful where fields have been added by a connect app and a field's key may differ from its ID.
 	//
 	// Default: false.
-	FieldsByKeys bool `json:"fieldsByKeys,omitempty"`
+	FieldsByKeys *bool `json:"fieldsByKeys,omitempty"`
 
 	// Use [expand](#expansion) to include additional information about the issues in the response. This parameter accepts a comma-separated list. Expand options include:
 	Expand string `json:"expand,omitempty"`
@@ -25644,12 +25893,12 @@ type GetIssueParams struct {
 	// Whether the project in which the issue is created is added to the user's **Recently viewed** project list, as shown under **Projects** in Jira. This also populates the [JQL issues search](#api-rest-api-3-search-get) `lastViewed` field.
 	//
 	// Default: false.
-	UpdateHistory bool `json:"updateHistory,omitempty"`
+	UpdateHistory *bool `json:"updateHistory,omitempty"`
 
 	// Whether to fail the request quickly in case of an error while loading fields for an issue. For `failFast=true`, if one field fails, the entire operation fails. For `failFast=false`, the operation will continue even if a field fails. It will return a valid response, but without values for the failed field(s).
 	//
 	// Default: false.
-	FailFast bool `json:"failFast,omitempty"`
+	FailFast *bool `json:"failFast,omitempty"`
 }
 
 // encode serializes GetIssueParams into URL query values.
@@ -25661,8 +25910,8 @@ func (p *GetIssueParams) encode() url.Values {
 	for _, v := range p.Fields {
 		q.Add("fields", v)
 	}
-	if p.FieldsByKeys {
-		q.Set("fieldsByKeys", strconv.FormatBool(p.FieldsByKeys))
+	if p.FieldsByKeys != nil {
+		q.Set("fieldsByKeys", strconv.FormatBool(*p.FieldsByKeys))
 	}
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
@@ -25670,11 +25919,11 @@ func (p *GetIssueParams) encode() url.Values {
 	for _, v := range p.Properties {
 		q.Add("properties", v)
 	}
-	if p.UpdateHistory {
-		q.Set("updateHistory", strconv.FormatBool(p.UpdateHistory))
+	if p.UpdateHistory != nil {
+		q.Set("updateHistory", strconv.FormatBool(*p.UpdateHistory))
 	}
-	if p.FailFast {
-		q.Set("failFast", strconv.FormatBool(p.FailFast))
+	if p.FailFast != nil {
+		q.Set("failFast", strconv.FormatBool(*p.FailFast))
 	}
 	return q
 }
@@ -25684,22 +25933,22 @@ type EditIssueParams struct {
 	// Whether a notification email about the issue update is sent to all watchers. To disable the notification, administer Jira or administer project permissions are required. If the user doesn't have the necessary permission the request is ignored.
 	//
 	// Default: true.
-	NotifyUsers bool `json:"notifyUsers,omitempty"`
+	NotifyUsers *bool `json:"notifyUsers,omitempty"`
 
 	// Whether screen security is overridden to enable hidden fields to be edited. Available to Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) and Forge apps acting on behalf of users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideScreenSecurity bool `json:"overrideScreenSecurity,omitempty"`
+	OverrideScreenSecurity *bool `json:"overrideScreenSecurity,omitempty"`
 
 	// Whether screen security is overridden to enable uneditable fields to be edited. Available to Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) and Forge apps acting on behalf of users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 
 	// Whether the response should contain the issue with fields edited in this request. The returned issue will have the same format as in the [Get issue API](#api-rest-api-3-issue-issueidorkey-get).
 	//
 	// Default: false.
-	ReturnIssue bool `json:"returnIssue,omitempty"`
+	ReturnIssue *bool `json:"returnIssue,omitempty"`
 
 	// The Get issue API expand parameter to use in the response if the `returnIssue` parameter is `true`.
 	Expand string `json:"expand,omitempty"`
@@ -25711,17 +25960,17 @@ func (p *EditIssueParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.NotifyUsers {
-		q.Set("notifyUsers", strconv.FormatBool(p.NotifyUsers))
+	if p.NotifyUsers != nil {
+		q.Set("notifyUsers", strconv.FormatBool(*p.NotifyUsers))
 	}
-	if p.OverrideScreenSecurity {
-		q.Set("overrideScreenSecurity", strconv.FormatBool(p.OverrideScreenSecurity))
+	if p.OverrideScreenSecurity != nil {
+		q.Set("overrideScreenSecurity", strconv.FormatBool(*p.OverrideScreenSecurity))
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
-	if p.ReturnIssue {
-		q.Set("returnIssue", strconv.FormatBool(p.ReturnIssue))
+	if p.ReturnIssue != nil {
+		q.Set("returnIssue", strconv.FormatBool(*p.ReturnIssue))
 	}
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
@@ -25922,12 +26171,12 @@ type UpdateCommentParams struct {
 	// Whether users are notified when a comment is updated.
 	//
 	// Default: true.
-	NotifyUsers bool `json:"notifyUsers,omitempty"`
+	NotifyUsers *bool `json:"notifyUsers,omitempty"`
 
 	// Whether screen security is overridden to enable uneditable fields to be edited. Available to Connect app users with the *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) and Forge apps acting on behalf of users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 
 	// Use [expand](#expansion) to include additional information about comments in the response. This parameter accepts `renderedBody`, which returns the comment body rendered in HTML.
 	Expand string `json:"expand,omitempty"`
@@ -25939,11 +26188,11 @@ func (p *UpdateCommentParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.NotifyUsers {
-		q.Set("notifyUsers", strconv.FormatBool(p.NotifyUsers))
+	if p.NotifyUsers != nil {
+		q.Set("notifyUsers", strconv.FormatBool(*p.NotifyUsers))
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
@@ -25956,12 +26205,12 @@ type GetEditIssueMetaParams struct {
 	// Whether hidden fields are returned. Available to Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) and Forge apps acting on behalf of users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideScreenSecurity bool `json:"overrideScreenSecurity,omitempty"`
+	OverrideScreenSecurity *bool `json:"overrideScreenSecurity,omitempty"`
 
 	// Whether non-editable fields are returned. Available to Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) and Forge apps acting on behalf of users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes GetEditIssueMetaParams into URL query values.
@@ -25970,11 +26219,11 @@ func (p *GetEditIssueMetaParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.OverrideScreenSecurity {
-		q.Set("overrideScreenSecurity", strconv.FormatBool(p.OverrideScreenSecurity))
+	if p.OverrideScreenSecurity != nil {
+		q.Set("overrideScreenSecurity", strconv.FormatBool(*p.OverrideScreenSecurity))
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -26027,17 +26276,17 @@ type GetTransitionsParams struct {
 	// Whether transitions with the condition *Hide From User Condition* are included in the response. Available to Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) and Forge apps acting on behalf of users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 	//
 	// Default: false.
-	SkipRemoteOnlyCondition bool `json:"skipRemoteOnlyCondition,omitempty"`
+	SkipRemoteOnlyCondition *bool `json:"skipRemoteOnlyCondition,omitempty"`
 
 	// Whether details of transitions that fail a condition are included in the response
 	//
 	// Default: false.
-	IncludeUnavailableTransitions bool `json:"includeUnavailableTransitions,omitempty"`
+	IncludeUnavailableTransitions *bool `json:"includeUnavailableTransitions,omitempty"`
 
 	// Whether the transitions are sorted by ops-bar sequence value first then category order (Todo, In Progress, Done) or only by ops-bar sequence value.
 	//
 	// Default: false.
-	SortByOpsBarAndStatus bool `json:"sortByOpsBarAndStatus,omitempty"`
+	SortByOpsBarAndStatus *bool `json:"sortByOpsBarAndStatus,omitempty"`
 }
 
 // encode serializes GetTransitionsParams into URL query values.
@@ -26052,14 +26301,14 @@ func (p *GetTransitionsParams) encode() url.Values {
 	if p.TransitionID != "" {
 		q.Set("transitionId", p.TransitionID)
 	}
-	if p.SkipRemoteOnlyCondition {
-		q.Set("skipRemoteOnlyCondition", strconv.FormatBool(p.SkipRemoteOnlyCondition))
+	if p.SkipRemoteOnlyCondition != nil {
+		q.Set("skipRemoteOnlyCondition", strconv.FormatBool(*p.SkipRemoteOnlyCondition))
 	}
-	if p.IncludeUnavailableTransitions {
-		q.Set("includeUnavailableTransitions", strconv.FormatBool(p.IncludeUnavailableTransitions))
+	if p.IncludeUnavailableTransitions != nil {
+		q.Set("includeUnavailableTransitions", strconv.FormatBool(*p.IncludeUnavailableTransitions))
 	}
-	if p.SortByOpsBarAndStatus {
-		q.Set("sortByOpsBarAndStatus", strconv.FormatBool(p.SortByOpsBarAndStatus))
+	if p.SortByOpsBarAndStatus != nil {
+		q.Set("sortByOpsBarAndStatus", strconv.FormatBool(*p.SortByOpsBarAndStatus))
 	}
 	return q
 }
@@ -26166,7 +26415,7 @@ type AddWorklogParams struct {
 	// Whether users watching the issue are notified by email.
 	//
 	// Default: true.
-	NotifyUsers bool `json:"notifyUsers,omitempty"`
+	NotifyUsers *bool `json:"notifyUsers,omitempty"`
 
 	// Defines how to update the issue's time estimate, the options are:
 	//
@@ -26185,7 +26434,7 @@ type AddWorklogParams struct {
 	// Whether the worklog entry should be added to the issue even if the issue is not editable, because jira.issue.editable set to false or missing. For example, the issue is closed. Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) can use this flag.
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes AddWorklogParams into URL query values.
@@ -26194,8 +26443,8 @@ func (p *AddWorklogParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.NotifyUsers {
-		q.Set("notifyUsers", strconv.FormatBool(p.NotifyUsers))
+	if p.NotifyUsers != nil {
+		q.Set("notifyUsers", strconv.FormatBool(*p.NotifyUsers))
 	}
 	if p.AdjustEstimate != "" {
 		q.Set("adjustEstimate", fmt.Sprint(p.AdjustEstimate))
@@ -26211,8 +26460,8 @@ func (p *AddWorklogParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -26238,7 +26487,7 @@ type BulkDeleteWorklogsParams struct {
 	// Whether the work log entries should be removed to the issue even if the issue is not editable, because jira.issue.editable set to false or missing. For example, the issue is closed. Connect and Forge app users with admin permission can use this flag.
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes BulkDeleteWorklogsParams into URL query values.
@@ -26252,8 +26501,8 @@ func (p *BulkDeleteWorklogsParams) encode() url.Values {
 	} else {
 		q.Set("adjustEstimate", fmt.Sprint((IssueWorklogsAdjustEstimate("auto"))))
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -26279,7 +26528,7 @@ type BulkMoveWorklogsParams struct {
 	// Whether the work log entry should be moved to and from the issues even if the issues are not editable, because jira.issue.editable set to false or missing. For example, the issue is closed. Connect and Forge app users with admin permission can use this flag.
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes BulkMoveWorklogsParams into URL query values.
@@ -26293,8 +26542,8 @@ func (p *BulkMoveWorklogsParams) encode() url.Values {
 	} else {
 		q.Set("adjustEstimate", fmt.Sprint((IssueWorklogsAdjustEstimate("auto"))))
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -26333,7 +26582,7 @@ type UpdateWorklogParams struct {
 	// Whether users watching the issue are notified by email.
 	//
 	// Default: true.
-	NotifyUsers bool `json:"notifyUsers,omitempty"`
+	NotifyUsers *bool `json:"notifyUsers,omitempty"`
 
 	// Defines how to update the issue's time estimate, the options are:
 	//
@@ -26349,7 +26598,7 @@ type UpdateWorklogParams struct {
 	// Whether the worklog should be added to the issue even if the issue is not editable. For example, because the issue is closed. Connect and Forge app users with *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) can use this flag.
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes UpdateWorklogParams into URL query values.
@@ -26358,8 +26607,8 @@ func (p *UpdateWorklogParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.NotifyUsers {
-		q.Set("notifyUsers", strconv.FormatBool(p.NotifyUsers))
+	if p.NotifyUsers != nil {
+		q.Set("notifyUsers", strconv.FormatBool(*p.NotifyUsers))
 	}
 	if p.AdjustEstimate != "" {
 		q.Set("adjustEstimate", fmt.Sprint(p.AdjustEstimate))
@@ -26372,8 +26621,8 @@ func (p *UpdateWorklogParams) encode() url.Values {
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -26394,7 +26643,7 @@ type DeleteWorklogParams struct {
 	// Whether users watching the issue are notified by email.
 	//
 	// Default: true.
-	NotifyUsers bool `json:"notifyUsers,omitempty"`
+	NotifyUsers *bool `json:"notifyUsers,omitempty"`
 
 	// Defines how to update the issue's time estimate, the options are:
 	//
@@ -26410,7 +26659,7 @@ type DeleteWorklogParams struct {
 	// Whether the work log entry should be added to the issue even if the issue is not editable, because jira.issue.editable set to false or missing. For example, the issue is closed. Connect and Forge app users with admin permission can use this flag.
 	//
 	// Default: false.
-	OverrideEditableFlag bool `json:"overrideEditableFlag,omitempty"`
+	OverrideEditableFlag *bool `json:"overrideEditableFlag,omitempty"`
 }
 
 // encode serializes DeleteWorklogParams into URL query values.
@@ -26419,8 +26668,8 @@ func (p *DeleteWorklogParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.NotifyUsers {
-		q.Set("notifyUsers", strconv.FormatBool(p.NotifyUsers))
+	if p.NotifyUsers != nil {
+		q.Set("notifyUsers", strconv.FormatBool(*p.NotifyUsers))
 	}
 	if p.AdjustEstimate != "" {
 		q.Set("adjustEstimate", fmt.Sprint(p.AdjustEstimate))
@@ -26433,8 +26682,8 @@ func (p *DeleteWorklogParams) encode() url.Values {
 	if p.IncreaseBy != "" {
 		q.Set("increaseBy", p.IncreaseBy)
 	}
-	if p.OverrideEditableFlag {
-		q.Set("overrideEditableFlag", strconv.FormatBool(p.OverrideEditableFlag))
+	if p.OverrideEditableFlag != nil {
+		q.Set("overrideEditableFlag", strconv.FormatBool(*p.OverrideEditableFlag))
 	}
 	return q
 }
@@ -26471,7 +26720,7 @@ type GetSecurityLevelsParams struct {
 	// When set to true, returns multiple default levels for each security scheme containing a default. If you provide scheme and level IDs not associated with the default, returns an empty page. The default value is false.
 	//
 	// Default: false.
-	OnlyDefault bool `json:"onlyDefault,omitempty"`
+	OnlyDefault *bool `json:"onlyDefault,omitempty"`
 }
 
 // encode serializes GetSecurityLevelsParams into URL query values.
@@ -26496,8 +26745,8 @@ func (p *GetSecurityLevelsParams) encode() url.Values {
 	for _, v := range p.SchemeID {
 		q.Add("schemeId", v)
 	}
-	if p.OnlyDefault {
-		q.Set("onlyDefault", strconv.FormatBool(p.OnlyDefault))
+	if p.OnlyDefault != nil {
+		q.Set("onlyDefault", strconv.FormatBool(*p.OnlyDefault))
 	}
 	return q
 }
@@ -27401,7 +27650,7 @@ func (p *GetPrecomputationsParams) ApplyDefaults() {
 type UpdatePrecomputationsParams struct {
 	//
 	// Default: false.
-	SkipNotFoundPrecomputations bool `json:"skipNotFoundPrecomputations,omitempty"`
+	SkipNotFoundPrecomputations *bool `json:"skipNotFoundPrecomputations,omitempty"`
 }
 
 // encode serializes UpdatePrecomputationsParams into URL query values.
@@ -27410,8 +27659,8 @@ func (p *UpdatePrecomputationsParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.SkipNotFoundPrecomputations {
-		q.Set("skipNotFoundPrecomputations", strconv.FormatBool(p.SkipNotFoundPrecomputations))
+	if p.SkipNotFoundPrecomputations != nil {
+		q.Set("skipNotFoundPrecomputations", strconv.FormatBool(*p.SkipNotFoundPrecomputations))
 	}
 	return q
 }
@@ -27671,7 +27920,7 @@ type GetNotificationSchemesParams struct {
 	// When set to true, returns only the default notification scheme. If you provide project IDs not associated with the default, returns an empty page. The default value is false.
 	//
 	// Default: false.
-	OnlyDefault bool `json:"onlyDefault,omitempty"`
+	OnlyDefault *bool `json:"onlyDefault,omitempty"`
 
 	// Use [expand](#expansion) to include additional information in the response. This parameter accepts a comma-separated list. Expand options include:
 	Expand string `json:"expand,omitempty"`
@@ -27699,8 +27948,8 @@ func (p *GetNotificationSchemesParams) encode() url.Values {
 	for _, v := range p.ProjectID {
 		q.Add("projectId", v)
 	}
-	if p.OnlyDefault {
-		q.Set("onlyDefault", strconv.FormatBool(p.OnlyDefault))
+	if p.OnlyDefault != nil {
+		q.Set("onlyDefault", strconv.FormatBool(*p.OnlyDefault))
 	}
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
@@ -27929,12 +28178,12 @@ type GetPlansParams struct {
 	// Whether to include trashed plans in the results.
 	//
 	// Default: false.
-	IncludeTrashed bool `json:"includeTrashed,omitempty"`
+	IncludeTrashed *bool `json:"includeTrashed,omitempty"`
 
 	// Whether to include archived plans in the results.
 	//
 	// Default: false.
-	IncludeArchived bool `json:"includeArchived,omitempty"`
+	IncludeArchived *bool `json:"includeArchived,omitempty"`
 
 	// The cursor to start from. If not provided, the first page will be returned.
 	Cursor string `json:"cursor,omitempty"`
@@ -27951,11 +28200,11 @@ func (p *GetPlansParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.IncludeTrashed {
-		q.Set("includeTrashed", strconv.FormatBool(p.IncludeTrashed))
+	if p.IncludeTrashed != nil {
+		q.Set("includeTrashed", strconv.FormatBool(*p.IncludeTrashed))
 	}
-	if p.IncludeArchived {
-		q.Set("includeArchived", strconv.FormatBool(p.IncludeArchived))
+	if p.IncludeArchived != nil {
+		q.Set("includeArchived", strconv.FormatBool(*p.IncludeArchived))
 	}
 	if p.Cursor != "" {
 		q.Set("cursor", p.Cursor)
@@ -27984,7 +28233,7 @@ type CreatePlanParams struct {
 	// Whether to accept group IDs instead of group names. Group names are deprecated.
 	//
 	// Default: false.
-	UseGroupID bool `json:"useGroupId,omitempty"`
+	UseGroupID *bool `json:"useGroupId,omitempty"`
 }
 
 // encode serializes CreatePlanParams into URL query values.
@@ -27993,8 +28242,8 @@ func (p *CreatePlanParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.UseGroupID {
-		q.Set("useGroupId", strconv.FormatBool(p.UseGroupID))
+	if p.UseGroupID != nil {
+		q.Set("useGroupId", strconv.FormatBool(*p.UseGroupID))
 	}
 	return q
 }
@@ -28004,7 +28253,7 @@ type GetPlanParams struct {
 	// Whether to return group IDs instead of group names. Group names are deprecated.
 	//
 	// Default: false.
-	UseGroupID bool `json:"useGroupId,omitempty"`
+	UseGroupID *bool `json:"useGroupId,omitempty"`
 }
 
 // encode serializes GetPlanParams into URL query values.
@@ -28013,8 +28262,8 @@ func (p *GetPlanParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.UseGroupID {
-		q.Set("useGroupId", strconv.FormatBool(p.UseGroupID))
+	if p.UseGroupID != nil {
+		q.Set("useGroupId", strconv.FormatBool(*p.UseGroupID))
 	}
 	return q
 }
@@ -28024,7 +28273,7 @@ type UpdatePlanParams struct {
 	// Whether to accept group IDs instead of group names. Group names are deprecated.
 	//
 	// Default: false.
-	UseGroupID bool `json:"useGroupId,omitempty"`
+	UseGroupID *bool `json:"useGroupId,omitempty"`
 }
 
 // encode serializes UpdatePlanParams into URL query values.
@@ -28033,8 +28282,8 @@ func (p *UpdatePlanParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.UseGroupID {
-		q.Set("useGroupId", strconv.FormatBool(p.UseGroupID))
+	if p.UseGroupID != nil {
+		q.Set("useGroupId", strconv.FormatBool(*p.UseGroupID))
 	}
 	return q
 }
@@ -28110,7 +28359,7 @@ type GetPrioritySchemesParams struct {
 	// Whether only the default priority is returned.
 	//
 	// Default: false.
-	OnlyDefault bool `json:"onlyDefault,omitempty"`
+	OnlyDefault *bool `json:"onlyDefault,omitempty"`
 
 	// The ordering to return the priority schemes by.
 	//
@@ -28146,8 +28395,8 @@ func (p *GetPrioritySchemesParams) encode() url.Values {
 	if p.SchemeName != "" {
 		q.Set("schemeName", p.SchemeName)
 	}
-	if p.OnlyDefault {
-		q.Set("onlyDefault", strconv.FormatBool(p.OnlyDefault))
+	if p.OnlyDefault != nil {
+		q.Set("onlyDefault", strconv.FormatBool(*p.OnlyDefault))
 	}
 	if p.OrderBy != "" {
 		q.Set("orderBy", fmt.Sprint(p.OrderBy))
@@ -28635,7 +28884,7 @@ type DeleteProjectParams struct {
 	// Whether this project is placed in the Jira recycle bin where it will be available for restoration.
 	//
 	// Default: true.
-	EnableUndo bool `json:"enableUndo,omitempty"`
+	EnableUndo *bool `json:"enableUndo,omitempty"`
 }
 
 // encode serializes DeleteProjectParams into URL query values.
@@ -28644,8 +28893,8 @@ func (p *DeleteProjectParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.EnableUndo {
-		q.Set("enableUndo", strconv.FormatBool(p.EnableUndo))
+	if p.EnableUndo != nil {
+		q.Set("enableUndo", strconv.FormatBool(*p.EnableUndo))
 	}
 	return q
 }
@@ -28826,7 +29075,7 @@ type GetProjectRoleParams struct {
 	// Exclude inactive users.
 	//
 	// Default: false.
-	ExcludeInactiveUsers bool `json:"excludeInactiveUsers,omitempty"`
+	ExcludeInactiveUsers *bool `json:"excludeInactiveUsers,omitempty"`
 }
 
 // encode serializes GetProjectRoleParams into URL query values.
@@ -28835,8 +29084,8 @@ func (p *GetProjectRoleParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ExcludeInactiveUsers {
-		q.Set("excludeInactiveUsers", strconv.FormatBool(p.ExcludeInactiveUsers))
+	if p.ExcludeInactiveUsers != nil {
+		q.Set("excludeInactiveUsers", strconv.FormatBool(*p.ExcludeInactiveUsers))
 	}
 	return q
 }
@@ -28876,16 +29125,16 @@ type GetProjectRoleDetailsParams struct {
 	// Whether the roles should be filtered to include only those the user is assigned to.
 	//
 	// Default: false.
-	CurrentMember bool `json:"currentMember,omitempty"`
+	CurrentMember *bool `json:"currentMember,omitempty"`
 
 	//
 	// Default: false.
-	ExcludeConnectAddons bool `json:"excludeConnectAddons,omitempty"`
+	ExcludeConnectAddons *bool `json:"excludeConnectAddons,omitempty"`
 
 	// Do not return the default JSM company-managed space from CSM spaces, or the default CSM roles from JSM spaces.
 	//
 	// Default: false.
-	ExcludeOtherServiceRoles bool `json:"excludeOtherServiceRoles,omitempty"`
+	ExcludeOtherServiceRoles *bool `json:"excludeOtherServiceRoles,omitempty"`
 }
 
 // encode serializes GetProjectRoleDetailsParams into URL query values.
@@ -28894,14 +29143,14 @@ func (p *GetProjectRoleDetailsParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.CurrentMember {
-		q.Set("currentMember", strconv.FormatBool(p.CurrentMember))
+	if p.CurrentMember != nil {
+		q.Set("currentMember", strconv.FormatBool(*p.CurrentMember))
 	}
-	if p.ExcludeConnectAddons {
-		q.Set("excludeConnectAddons", strconv.FormatBool(p.ExcludeConnectAddons))
+	if p.ExcludeConnectAddons != nil {
+		q.Set("excludeConnectAddons", strconv.FormatBool(*p.ExcludeConnectAddons))
 	}
-	if p.ExcludeOtherServiceRoles {
-		q.Set("excludeOtherServiceRoles", strconv.FormatBool(p.ExcludeOtherServiceRoles))
+	if p.ExcludeOtherServiceRoles != nil {
+		q.Set("excludeOtherServiceRoles", strconv.FormatBool(*p.ExcludeOtherServiceRoles))
 	}
 	return q
 }
@@ -29202,7 +29451,7 @@ type SearchResolutionsParams struct {
 	// When set to true, return default only, when IDs provided, if none of them is default, return empty page. Default value is false
 	//
 	// Default: false.
-	OnlyDefault bool `json:"onlyDefault,omitempty"`
+	OnlyDefault *bool `json:"onlyDefault,omitempty"`
 }
 
 // encode serializes SearchResolutionsParams into URL query values.
@@ -29224,8 +29473,8 @@ func (p *SearchResolutionsParams) encode() url.Values {
 	for _, v := range p.ID {
 		q.Add("id", v)
 	}
-	if p.OnlyDefault {
-		q.Set("onlyDefault", strconv.FormatBool(p.OnlyDefault))
+	if p.OnlyDefault != nil {
+		q.Set("onlyDefault", strconv.FormatBool(*p.OnlyDefault))
 	}
 	return q
 }
@@ -29495,7 +29744,7 @@ func (p *GetAllScreenTabFieldsParams) encode() url.Values {
 type AddScreenTabFieldParams struct {
 	//
 	// Default: false.
-	SkipFieldAssociation bool `json:"skipFieldAssociation,omitempty"`
+	SkipFieldAssociation *bool `json:"skipFieldAssociation,omitempty"`
 }
 
 // encode serializes AddScreenTabFieldParams into URL query values.
@@ -29504,8 +29753,8 @@ func (p *AddScreenTabFieldParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.SkipFieldAssociation {
-		q.Set("skipFieldAssociation", strconv.FormatBool(p.SkipFieldAssociation))
+	if p.SkipFieldAssociation != nil {
+		q.Set("skipFieldAssociation", strconv.FormatBool(*p.SkipFieldAssociation))
 	}
 	return q
 }
@@ -29616,12 +29865,12 @@ type SearchAndReconsileIssuesUsingJQLParams struct {
 	// Reference fields by their key (rather than ID). The default is `false`.
 	//
 	// Default: false.
-	FieldsByKeys bool `json:"fieldsByKeys,omitempty"`
+	FieldsByKeys *bool `json:"fieldsByKeys,omitempty"`
 
 	// Fail this request early if we can't retrieve all field data.
 	//
 	// Default: false.
-	FailFast bool `json:"failFast,omitempty"`
+	FailFast *bool `json:"failFast,omitempty"`
 
 	// Strong consistency issue ids to be reconciled with search results. Accepts max 50 ids. This list of ids should be consistent with each paginated request across different pages.
 	ReconcileIssues []int64 `json:"reconcileIssues,omitempty"`
@@ -29653,11 +29902,11 @@ func (p *SearchAndReconsileIssuesUsingJQLParams) encode() url.Values {
 	for _, v := range p.Properties {
 		q.Add("properties", v)
 	}
-	if p.FieldsByKeys {
-		q.Set("fieldsByKeys", strconv.FormatBool(p.FieldsByKeys))
+	if p.FieldsByKeys != nil {
+		q.Set("fieldsByKeys", strconv.FormatBool(*p.FieldsByKeys))
 	}
-	if p.FailFast {
-		q.Set("failFast", strconv.FormatBool(p.FailFast))
+	if p.FailFast != nil {
+		q.Set("failFast", strconv.FormatBool(*p.FailFast))
 	}
 	for _, v := range p.ReconcileIssues {
 		q.Add("reconcileIssues", strconv.FormatInt(int64(v), 10))
@@ -30283,7 +30532,7 @@ type FindAssignableUsersParams struct {
 
 	//
 	// Default: false.
-	Recommend bool `json:"recommend,omitempty"`
+	Recommend *bool `json:"recommend,omitempty"`
 
 	AccountType []string `json:"accountType,omitempty"`
 
@@ -30330,8 +30579,8 @@ func (p *FindAssignableUsersParams) encode() url.Values {
 	if p.ActionDescriptorID != 0 {
 		q.Set("actionDescriptorId", strconv.FormatInt(int64(p.ActionDescriptorID), 10))
 	}
-	if p.Recommend {
-		q.Set("recommend", strconv.FormatBool(p.Recommend))
+	if p.Recommend != nil {
+		q.Set("recommend", strconv.FormatBool(*p.Recommend))
 	}
 	for _, v := range p.AccountType {
 		q.Add("accountType", v)
@@ -30699,7 +30948,7 @@ type FindUsersForPickerParams struct {
 	// Include the URI to the user's avatar.
 	//
 	// Default: false.
-	ShowAvatar bool `json:"showAvatar,omitempty"`
+	ShowAvatar *bool `json:"showAvatar,omitempty"`
 
 	// This parameter is no longer available. See the [deprecation notice](https://developer.atlassian.com/cloud/jira/platform/deprecation-notice-user-privacy-api-migration-guide/) for details.
 	Exclude []string `json:"exclude,omitempty"`
@@ -30711,7 +30960,7 @@ type FindUsersForPickerParams struct {
 
 	//
 	// Default: false.
-	ExcludeConnectUsers bool `json:"excludeConnectUsers,omitempty"`
+	ExcludeConnectUsers *bool `json:"excludeConnectUsers,omitempty"`
 }
 
 // encode serializes FindUsersForPickerParams into URL query values.
@@ -30726,8 +30975,8 @@ func (p *FindUsersForPickerParams) encode() url.Values {
 	} else {
 		q.Set("maxResults", strconv.FormatInt(int64((50)), 10))
 	}
-	if p.ShowAvatar {
-		q.Set("showAvatar", strconv.FormatBool(p.ShowAvatar))
+	if p.ShowAvatar != nil {
+		q.Set("showAvatar", strconv.FormatBool(*p.ShowAvatar))
 	}
 	for _, v := range p.Exclude {
 		q.Add("exclude", v)
@@ -30738,8 +30987,8 @@ func (p *FindUsersForPickerParams) encode() url.Values {
 	if p.AvatarSize != "" {
 		q.Set("avatarSize", p.AvatarSize)
 	}
-	if p.ExcludeConnectUsers {
-		q.Set("excludeConnectUsers", strconv.FormatBool(p.ExcludeConnectUsers))
+	if p.ExcludeConnectUsers != nil {
+		q.Set("excludeConnectUsers", strconv.FormatBool(*p.ExcludeConnectUsers))
 	}
 	return q
 }
@@ -31361,7 +31610,7 @@ type GetWorkflowTransitionRuleConfigurationsParams struct {
 	WithTags []string `json:"withTags,omitempty"`
 
 	// **Deprecated:** Whether draft or published workflows are returned. If not provided, both workflow types are returned. The 'draft' parameter will be removed from this API on [November 2, 2026](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3147).
-	Draft bool `json:"draft,omitempty"`
+	Draft *bool `json:"draft,omitempty"`
 
 	// Use [expand](#expansion) to include additional information in the response. This parameter accepts `transition`, which, for each rule, returns information about the transition the rule is assigned to.
 	Expand string `json:"expand,omitempty"`
@@ -31395,8 +31644,8 @@ func (p *GetWorkflowTransitionRuleConfigurationsParams) encode() url.Values {
 	for _, v := range p.WithTags {
 		q.Add("withTags", v)
 	}
-	if p.Draft {
-		q.Set("draft", strconv.FormatBool(p.Draft))
+	if p.Draft != nil {
+		q.Set("draft", strconv.FormatBool(*p.Draft))
 	}
 	if p.Expand != "" {
 		q.Set("expand", p.Expand)
@@ -31583,7 +31832,7 @@ type SearchWorkflowsParams struct {
 	Scope string `json:"scope,omitempty"`
 
 	// Filters active and inactive workflows.
-	IsActive bool `json:"isActive,omitempty"`
+	IsActive *bool `json:"isActive,omitempty"`
 }
 
 // encode serializes SearchWorkflowsParams into URL query values.
@@ -31610,8 +31859,8 @@ func (p *SearchWorkflowsParams) encode() url.Values {
 	if p.Scope != "" {
 		q.Set("scope", p.Scope)
 	}
-	if p.IsActive {
-		q.Set("isActive", strconv.FormatBool(p.IsActive))
+	if p.IsActive != nil {
+		q.Set("isActive", strconv.FormatBool(*p.IsActive))
 	}
 	return q
 }
@@ -31685,7 +31934,7 @@ type GetWorkflowSchemeParams struct {
 	// Returns the workflow scheme's draft rather than scheme itself, if set to true. If the workflow scheme does not have a draft, then the workflow scheme is returned.
 	//
 	// Default: false.
-	ReturnDraftIfExists bool `json:"returnDraftIfExists,omitempty"`
+	ReturnDraftIfExists *bool `json:"returnDraftIfExists,omitempty"`
 }
 
 // encode serializes GetWorkflowSchemeParams into URL query values.
@@ -31694,8 +31943,8 @@ func (p *GetWorkflowSchemeParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ReturnDraftIfExists {
-		q.Set("returnDraftIfExists", strconv.FormatBool(p.ReturnDraftIfExists))
+	if p.ReturnDraftIfExists != nil {
+		q.Set("returnDraftIfExists", strconv.FormatBool(*p.ReturnDraftIfExists))
 	}
 	return q
 }
@@ -31705,7 +31954,7 @@ type GetDefaultWorkflowParams struct {
 	// Set to `true` to return the default workflow for the workflow scheme's draft rather than scheme itself. If the workflow scheme does not have a draft, then the default workflow for the workflow scheme is returned.
 	//
 	// Default: false.
-	ReturnDraftIfExists bool `json:"returnDraftIfExists,omitempty"`
+	ReturnDraftIfExists *bool `json:"returnDraftIfExists,omitempty"`
 }
 
 // encode serializes GetDefaultWorkflowParams into URL query values.
@@ -31714,8 +31963,8 @@ func (p *GetDefaultWorkflowParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ReturnDraftIfExists {
-		q.Set("returnDraftIfExists", strconv.FormatBool(p.ReturnDraftIfExists))
+	if p.ReturnDraftIfExists != nil {
+		q.Set("returnDraftIfExists", strconv.FormatBool(*p.ReturnDraftIfExists))
 	}
 	return q
 }
@@ -31723,7 +31972,7 @@ func (p *GetDefaultWorkflowParams) encode() url.Values {
 // DeleteDefaultWorkflowParams query parameters for: Delete default workflow
 type DeleteDefaultWorkflowParams struct {
 	// Set to true to create or update the draft of a workflow scheme and delete the mapping from the draft, when the workflow scheme cannot be edited. Defaults to `false`.
-	UpdateDraftIfNeeded bool `json:"updateDraftIfNeeded,omitempty"`
+	UpdateDraftIfNeeded *bool `json:"updateDraftIfNeeded,omitempty"`
 }
 
 // encode serializes DeleteDefaultWorkflowParams into URL query values.
@@ -31732,8 +31981,8 @@ func (p *DeleteDefaultWorkflowParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.UpdateDraftIfNeeded {
-		q.Set("updateDraftIfNeeded", strconv.FormatBool(p.UpdateDraftIfNeeded))
+	if p.UpdateDraftIfNeeded != nil {
+		q.Set("updateDraftIfNeeded", strconv.FormatBool(*p.UpdateDraftIfNeeded))
 	}
 	return q
 }
@@ -31743,7 +31992,7 @@ type PublishDraftWorkflowSchemeParams struct {
 	// Whether the request only performs a validation.
 	//
 	// Default: false.
-	ValidateOnly bool `json:"validateOnly,omitempty"`
+	ValidateOnly *bool `json:"validateOnly,omitempty"`
 }
 
 // encode serializes PublishDraftWorkflowSchemeParams into URL query values.
@@ -31752,8 +32001,8 @@ func (p *PublishDraftWorkflowSchemeParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ValidateOnly {
-		q.Set("validateOnly", strconv.FormatBool(p.ValidateOnly))
+	if p.ValidateOnly != nil {
+		q.Set("validateOnly", strconv.FormatBool(*p.ValidateOnly))
 	}
 	return q
 }
@@ -31813,7 +32062,7 @@ type GetWorkflowSchemeIssueTypeParams struct {
 	// Returns the mapping from the workflow scheme's draft rather than the workflow scheme, if set to true. If no draft exists, the mapping from the workflow scheme is returned.
 	//
 	// Default: false.
-	ReturnDraftIfExists bool `json:"returnDraftIfExists,omitempty"`
+	ReturnDraftIfExists *bool `json:"returnDraftIfExists,omitempty"`
 }
 
 // encode serializes GetWorkflowSchemeIssueTypeParams into URL query values.
@@ -31822,8 +32071,8 @@ func (p *GetWorkflowSchemeIssueTypeParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.ReturnDraftIfExists {
-		q.Set("returnDraftIfExists", strconv.FormatBool(p.ReturnDraftIfExists))
+	if p.ReturnDraftIfExists != nil {
+		q.Set("returnDraftIfExists", strconv.FormatBool(*p.ReturnDraftIfExists))
 	}
 	return q
 }
@@ -31833,7 +32082,7 @@ type DeleteWorkflowSchemeIssueTypeParams struct {
 	// Set to true to create or update the draft of a workflow scheme and update the mapping in the draft, when the workflow scheme cannot be edited. Defaults to `false`.
 	//
 	// Default: false.
-	UpdateDraftIfNeeded bool `json:"updateDraftIfNeeded,omitempty"`
+	UpdateDraftIfNeeded *bool `json:"updateDraftIfNeeded,omitempty"`
 }
 
 // encode serializes DeleteWorkflowSchemeIssueTypeParams into URL query values.
@@ -31842,8 +32091,8 @@ func (p *DeleteWorkflowSchemeIssueTypeParams) encode() url.Values {
 		return nil
 	}
 	q := url.Values{}
-	if p.UpdateDraftIfNeeded {
-		q.Set("updateDraftIfNeeded", strconv.FormatBool(p.UpdateDraftIfNeeded))
+	if p.UpdateDraftIfNeeded != nil {
+		q.Set("updateDraftIfNeeded", strconv.FormatBool(*p.UpdateDraftIfNeeded))
 	}
 	return q
 }
@@ -31856,7 +32105,7 @@ type GetWorkflowParams struct {
 	// Returns the mapping from the workflow scheme's draft rather than the workflow scheme, if set to true. If no draft exists, the mapping from the workflow scheme is returned.
 	//
 	// Default: false.
-	ReturnDraftIfExists bool `json:"returnDraftIfExists,omitempty"`
+	ReturnDraftIfExists *bool `json:"returnDraftIfExists,omitempty"`
 }
 
 // encode serializes GetWorkflowParams into URL query values.
@@ -31868,8 +32117,8 @@ func (p *GetWorkflowParams) encode() url.Values {
 	if p.WorkflowName != "" {
 		q.Set("workflowName", p.WorkflowName)
 	}
-	if p.ReturnDraftIfExists {
-		q.Set("returnDraftIfExists", strconv.FormatBool(p.ReturnDraftIfExists))
+	if p.ReturnDraftIfExists != nil {
+		q.Set("returnDraftIfExists", strconv.FormatBool(*p.ReturnDraftIfExists))
 	}
 	return q
 }
@@ -31898,7 +32147,7 @@ type DeleteWorkflowMappingParams struct {
 	// Set to true to create or update the draft of a workflow scheme and delete the mapping from the draft, when the workflow scheme cannot be edited. Defaults to `false`.
 	//
 	// Default: false.
-	UpdateDraftIfNeeded bool `json:"updateDraftIfNeeded,omitempty"`
+	UpdateDraftIfNeeded *bool `json:"updateDraftIfNeeded,omitempty"`
 }
 
 // encode serializes DeleteWorkflowMappingParams into URL query values.
@@ -31908,8 +32157,8 @@ func (p *DeleteWorkflowMappingParams) encode() url.Values {
 	}
 	q := url.Values{}
 	q.Set("workflowName", p.WorkflowName)
-	if p.UpdateDraftIfNeeded {
-		q.Set("updateDraftIfNeeded", strconv.FormatBool(p.UpdateDraftIfNeeded))
+	if p.UpdateDraftIfNeeded != nil {
+		q.Set("updateDraftIfNeeded", strconv.FormatBool(*p.UpdateDraftIfNeeded))
 	}
 	return q
 }

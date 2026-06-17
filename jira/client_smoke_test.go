@@ -3,6 +3,7 @@ package jira
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -116,6 +117,51 @@ func TestGeneratedPaginationIterator(t *testing.T) {
 	}
 	if calls != 2 {
 		t.Errorf("server hit %d times, want 2", calls)
+	}
+}
+
+// TestUnionFieldRoundTrip exercises a struct with a union-interface field:
+// MarshalJSON must inject the discriminator, and UnmarshalJSON must decode
+// the field into the right concrete variant (encoding/json alone cannot).
+func TestUnionFieldRoundTrip(t *testing.T) {
+	// Marshal: the variant injects its nodeType tag.
+	b, err := json.Marshal(WorkflowSimpleCondition{Type: "x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !contains(string(b), `"nodeType":"simple"`) {
+		t.Errorf("marshal = %s, want nodeType=simple", b)
+	}
+	// Unmarshal a struct whose conditionsTree field is the union.
+	var wr WorkflowRules
+	if err := json.Unmarshal([]byte(`{"conditionsTree":{"nodeType":"simple","type":"only-assignee"}}`), &wr); err != nil {
+		t.Fatalf("unmarshal union field: %v", err)
+	}
+	sc, ok := wr.ConditionsTree.(WorkflowSimpleCondition)
+	if !ok {
+		t.Fatalf("ConditionsTree = %T, want WorkflowSimpleCondition", wr.ConditionsTree)
+	}
+	if sc.Type != "only-assignee" {
+		t.Errorf("decoded variant Type = %q", sc.Type)
+	}
+}
+
+// TestOptionalBoolParam verifies an optional bool query param (modeled as
+// *bool) can send an explicit false.
+func TestOptionalBoolParam(t *testing.T) {
+	var gotQuery string
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotQuery = r.URL.RawQuery
+		_, _ = io.WriteString(w, `{"id":"1","key":"K-1"}`)
+	}))
+	defer ts.Close()
+	c, _ := New(BaseURL(ts.URL), BasicAuth("e", "t"))
+	no := false
+	if _, err := c.Issues.GetIssue(context.Background(), "K-1", &GetIssueParams{FailFast: &no}); err != nil {
+		t.Fatal(err)
+	}
+	if !contains(gotQuery, "failFast=false") {
+		t.Errorf("query = %q, want explicit failFast=false", gotQuery)
 	}
 }
 

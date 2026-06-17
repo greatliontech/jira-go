@@ -1016,6 +1016,7 @@ func (*CreateNotificationSchemeDetails) UnmarshalJSON(data []byte) error
 func (*CreatePriorityDetails) UnmarshalJSON(data []byte) error
 func (*CreateProjectAvatarParams) ApplyDefaults()
 func (*CreateResolutionDetails) UnmarshalJSON(data []byte) error
+func (*CustomFieldContextDefaultValueUpdate) UnmarshalJSON(data []byte) error
 func (*Dashboards) AddGadget(ctx context.Context, dashboardID int64, req DashboardGadgetSettings) (*DashboardGadget, error)
 func (*Dashboards) BulkEditDashboards(ctx context.Context, req BulkEditShareableEntityRequest) (*BulkEditShareableEntityResponse, error)
 func (*Dashboards) CopyDashboard(ctx context.Context, id string, req DashboardDetails, opts *CopyDashboardParams) (*Dashboard, error)
@@ -1061,6 +1062,8 @@ func (*FieldSchemes) SearchFieldAssociationSchemeProjectsAll(ctx context.Context
 func (*FieldSchemes) UpdateFieldAssociationScheme(ctx context.Context, id int64, req UpdateFieldAssociationSchemeRequest) (*UpdateFieldAssociationSchemeResponse, error)
 func (*FieldSchemes) UpdateFieldAssociationSchemeItemParameters(ctx context.Context, req map[string][]UpdateFieldSchemeParametersRequest) (*UpdateFieldSchemeParametersResponse, error)
 func (*FieldSchemes) UpdateFieldsAssociatedWithSchemes(ctx context.Context, req map[string][]UpdateFieldAssociationsRequestItem) (*FieldSchemeToFieldsResponse, error)
+func (*FieldValueClause) UnmarshalJSON(data []byte) error
+func (*FieldWasClause) UnmarshalJSON(data []byte) error
 func (*FilterSharing) AddSharePermission(ctx context.Context, id int64, req SharePermissionInputBean) ([]SharePermission, error)
 func (*FilterSharing) DeleteSharePermission(ctx context.Context, id int64, permissionID int64) error
 func (*FilterSharing) GetDefaultShareScope(ctx context.Context) (*DefaultShareScope, error)
@@ -1437,6 +1440,10 @@ func (*JQLFunctionsApps) GetPrecomputations(ctx context.Context, opts *GetPrecom
 func (*JQLFunctionsApps) GetPrecomputationsAll(ctx context.Context, opts *GetPrecomputationsParams) iter.Seq2[JQLFunctionPrecomputationBean, error]
 func (*JQLFunctionsApps) GetPrecomputationsByID(ctx context.Context, req JQLFunctionPrecomputationGetByIDRequest, opts *GetPrecomputationsByIDParams) (*JQLFunctionPrecomputationGetByIDResponse, error)
 func (*JQLFunctionsApps) UpdatePrecomputations(ctx context.Context, req JQLFunctionPrecomputationUpdateRequestBean, opts *UpdatePrecomputationsParams) (*JQLFunctionPrecomputationUpdateResponse, error)
+func (*JQLQueryClause) UnmarshalJSON(data []byte) error
+func (*JQLQueryClauseTimePredicate) UnmarshalJSON(data []byte) error
+func (*JiraExpressionEvalContextBean) UnmarshalJSON(data []byte) error
+func (*JiraExpressionEvaluateContextBean) UnmarshalJSON(data []byte) error
 func (*JiraExpressions) AnalyseExpression(ctx context.Context, req JiraExpressionForAnalysis, opts *AnalyseExpressionParams) (*JiraExpressionsAnalysis, error)
 func (*JiraExpressions) EvaluateJsisjiraExpression(ctx context.Context, req JiraExpressionEvaluateRequestBean, opts *EvaluateJsisjiraExpressionParams) (*JexpEvaluateJiraExpressionResultBean, error)
 func (*JiraSettings) GetAdvancedSettings(ctx context.Context) ([]ApplicationProperty, error)
@@ -1448,6 +1455,7 @@ func (*Labels) GetAllLabelsAll(ctx context.Context, opts *GetAllLabelsParams) it
 func (*LicenseMetrics) GetApproximateApplicationLicenseCount(ctx context.Context, applicationKey LicenseMetricsApplicationKey) (*LicenseMetric, error)
 func (*LicenseMetrics) GetApproximateLicenseCount(ctx context.Context) (*LicenseMetric, error)
 func (*LicenseMetrics) GetLicense(ctx context.Context) (*License, error)
+func (*ListOperand) UnmarshalJSON(data []byte) error
 func (*MigrationOfConnectModulesToForge) ConnectToForgeMigrationFetchTaskResourceFetchMigrationTaskGet(ctx context.Context, connectKey string, jiraIssueFieldsKey string) (*TaskProgress, error)
 func (*MigrationOfConnectModulesToForge) ConnectToForgeMigrationTaskSubmissionResourceSubmitTaskPost(ctx context.Context, connectKey string, jiraIssueFieldsKey string) error
 func (*Myself) GetCurrentUser(ctx context.Context, opts *GetCurrentUserParams) (*User, error)
@@ -1463,6 +1471,7 @@ func (*NotificationSchemeEventTypeID) UnmarshalJSON(data []byte) error
 func (*NotificationSchemeID) UnmarshalJSON(data []byte) error
 func (*NotificationSchemeNotificationDetails) UnmarshalJSON(data []byte) error
 func (*Operations) UnmarshalJSON(data []byte) error
+func (*PageBeanCustomFieldContextDefaultValue) UnmarshalJSON(data []byte) error
 func (*PageOfComments) UnmarshalJSON(data []byte) error
 func (*PageOfCreateMetaIssueTypeWithField) UnmarshalJSON(data []byte) error
 func (*PageOfCreateMetaIssueTypes) UnmarshalJSON(data []byte) error
@@ -1736,6 +1745,8 @@ func (*Webhooks) GetDynamicWebhooksForAppAll(ctx context.Context, opts *GetDynam
 func (*Webhooks) GetFailedWebhooks(ctx context.Context, opts *GetFailedWebhooksParams) (*FailedWebhooks, error)
 func (*Webhooks) RefreshWebhooks(ctx context.Context, req ContainerForWebhookIds) (*WebhooksExpirationDate, error)
 func (*Webhooks) RegisterDynamicWebhooks(ctx context.Context, req WebhookRegistrationDetails) (*ContainerForRegisteredWebhooks, error)
+func (*WorkflowCompoundCondition) UnmarshalJSON(data []byte) error
+func (*WorkflowRules) UnmarshalJSON(data []byte) error
 func (*WorkflowSchemeDrafts) CreateWorkflowSchemeDraftFromParent(ctx context.Context, id int64) (*WorkflowScheme, error)
 func (*WorkflowSchemeDrafts) DeleteDraftDefaultWorkflow(ctx context.Context, id int64) (*WorkflowScheme, error)
 func (*WorkflowSchemeDrafts) DeleteDraftWorkflowMapping(ctx context.Context, id int64, opts *DeleteDraftWorkflowMappingParams) error

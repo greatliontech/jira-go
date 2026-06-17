@@ -101,6 +101,13 @@ func (b *Builder) applyParameters(m *ir.Method, item *openapi3.PathItem, op *ope
 			})
 		case "query":
 			typ := b.scalarParamType(p, m.Receiver)
+			// An optional bool query param becomes *bool so the caller can
+			// send an explicit false (Jira params like notifyUsers default to
+			// true server-side; a value-typed false would be indistinguishable
+			// from unset and silently dropped).
+			if !p.Required && typ.Kind == ir.KindPrim && typ.Name == "bool" {
+				typ = ir.Pointer(typ)
+			}
 			f := &ir.Field{
 				JSONName: p.Name,
 				GoName:   names.FieldName(p.Name),

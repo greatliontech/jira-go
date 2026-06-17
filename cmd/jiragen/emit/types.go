@@ -14,20 +14,26 @@ func writeTypesFile(spec *ir.Spec) string {
 	if spec.APIVersion != "" {
 		w.printf("// APIVersion is the OpenAPI info.version this client was generated against.\nconst APIVersion = %q\n\n", spec.APIVersion)
 	}
+	unionNames := map[string]bool{}
 	for _, d := range spec.Decls {
-		writeDecl(w, d)
+		if d.Kind == ir.DeclInterface {
+			unionNames[d.Name] = true
+		}
+	}
+	for _, d := range spec.Decls {
+		writeDecl(w, d, unionNames)
 	}
 	return w.buf.String()
 }
 
-func writeDecl(w *fileWriter, d *ir.Decl) {
+func writeDecl(w *fileWriter, d *ir.Decl, unionNames map[string]bool) {
 	switch d.Kind {
 	case ir.DeclAlias:
 		writeAlias(w, d)
 	case ir.DeclEnum:
 		writeEnum(w, d)
 	case ir.DeclStruct:
-		writeStruct(w, d)
+		writeStruct(w, d, unionNames)
 	case ir.DeclInterface:
 		writeInterface(w, d)
 	}
@@ -63,7 +69,7 @@ func writeEnum(w *fileWriter, d *ir.Decl) {
 	w.write(")\n\n")
 }
 
-func writeStruct(w *fileWriter, d *ir.Decl) {
+func writeStruct(w *fileWriter, d *ir.Decl, unionNames map[string]bool) {
 	w.docComment(d.Name, d.Doc)
 	w.printf("type %s struct {\n", d.Name)
 	for i, f := range d.Fields {
@@ -92,10 +98,79 @@ func writeStruct(w *fileWriter, d *ir.Decl) {
 	case d.ExtraMap != nil:
 		writeExtraMapCodec(w, d)
 	}
+	// A struct with union-interface fields needs a custom UnmarshalJSON to
+	// route those fields through their decodeX helper — encoding/json cannot
+	// populate a non-empty interface and would error out the whole decode.
+	// ExtraMap structs (which have their own UnmarshalJSON) carry no union
+	// fields, so the two never collide.
+	if d.ExtraMap == nil {
+		writeUnionFieldUnmarshal(w, d, unionNames)
+	}
 	if d.QueryParamsEncoder {
 		writeQueryParamsEncoder(w, d)
 		writeApplyDefaults(w, d)
 	}
+}
+
+// unionFieldType returns the union interface name a field's type ultimately
+// references (peeling pointer/slice), or "" if the field is not a union.
+func unionFieldType(t *ir.Type, unionNames map[string]bool) string {
+	for t != nil && (t.IsPointer() || t.IsSlice()) {
+		t = t.Elem
+	}
+	if t != nil && t.IsNamed() && unionNames[t.Name] {
+		return t.Name
+	}
+	return ""
+}
+
+// writeUnionFieldUnmarshal emits UnmarshalJSON for a struct that has one or
+// more union-typed fields: it shadows each union field with a
+// json.RawMessage in an aux struct, decodes the rest via the embedded alias,
+// then decodes each union field through its decodeX helper.
+func writeUnionFieldUnmarshal(w *fileWriter, d *ir.Decl, unionNames map[string]bool) {
+	var ufs []*ir.Field
+	for _, f := range d.Fields {
+		if unionFieldType(f.Type, unionNames) != "" {
+			ufs = append(ufs, f)
+		}
+	}
+	if len(ufs) == 0 {
+		return
+	}
+	w.printf("// UnmarshalJSON decodes %s, routing its union-typed field(s) through\n", d.Name)
+	w.write("// their dispatch decoder (encoding/json cannot populate an interface).\n")
+	w.printf("func (v *%s) UnmarshalJSON(data []byte) error {\n", d.Name)
+	w.printf("\ttype alias %s\n", d.Name)
+	w.write("\taux := struct {\n\t\t*alias\n")
+	for _, f := range ufs {
+		if f.Type.IsSlice() {
+			w.printf("\t\t%s []json.RawMessage `json:%q`\n", f.GoName, f.JSONName)
+		} else {
+			w.printf("\t\t%s json.RawMessage `json:%q`\n", f.GoName, f.JSONName)
+		}
+	}
+	w.write("\t}{alias: (*alias)(v)}\n")
+	w.write("\tif err := json.Unmarshal(data, &aux); err != nil {\n\t\treturn err\n\t}\n")
+	for _, f := range ufs {
+		un := unionFieldType(f.Type, unionNames)
+		if f.Type.IsSlice() {
+			w.printf("\tif aux.%s != nil {\n", f.GoName)
+			w.printf("\t\tv.%s = make([]%s, 0, len(aux.%s))\n", f.GoName, un, f.GoName)
+			w.printf("\t\tfor _, raw := range aux.%s {\n", f.GoName)
+			w.printf("\t\t\tu, err := decode%s(raw)\n", un)
+			w.write("\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n")
+			w.printf("\t\t\tv.%s = append(v.%s, u)\n", f.GoName, f.GoName)
+			w.write("\t\t}\n\t}\n")
+		} else {
+			w.printf("\tif len(aux.%s) > 0 {\n", f.GoName)
+			w.printf("\t\tu, err := decode%s(aux.%s)\n", un, f.GoName)
+			w.write("\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n")
+			w.printf("\t\tv.%s = u\n", f.GoName)
+			w.write("\t}\n")
+		}
+	}
+	w.write("\treturn nil\n}\n\n")
 }
 
 // writeApplyDefaults emits ApplyDefaults on a Params struct when at least

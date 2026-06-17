@@ -43,8 +43,6 @@ var importTokens = func() []struct{ token, path string } {
 		{"iter.", "iter"},
 		{"fmt.", "fmt"},
 		{"bytes.", "bytes"},
-		{"multipart.", "mime/multipart"},
-		{"textproto.", "net/textproto"},
 		{"sort.", "sort"},
 		{"core.", coreImport},
 		{"transport.", transportImport},
