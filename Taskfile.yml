@@ -36,16 +36,16 @@ tasks:
       - task: test
 
   gen:
-    desc: Regenerate the jira package from the vendored spec.
+    desc: Regenerate the client package (module root) from the vendored spec.
     cmds:
-      - go run ./cmd/jiragen -spec {{.SPEC_FILE}} -package jira -out jira
-      - go build ./jira/...
+      - go run ./cmd/jiragen -spec {{.SPEC_FILE}} -package jira -out .
+      - go build ./...
 
   gen:deprecated:
     desc: Regenerate including deprecated operations.
     cmds:
-      - go run ./cmd/jiragen -spec {{.SPEC_FILE}} -package jira -out jira -include-deprecated
-      - go build ./jira/...
+      - go run ./cmd/jiragen -spec {{.SPEC_FILE}} -package jira -out . -include-deprecated
+      - go build ./...
 
   specs:update:
     desc: Fetch the vendored OpenAPI document from the pinned upstream build.

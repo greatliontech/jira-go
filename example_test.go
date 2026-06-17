@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/greatliontech/jira-go/jira"
+	"github.com/greatliontech/jira-go"
 )
 
 func ExampleNew() {
