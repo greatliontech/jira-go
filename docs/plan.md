@@ -93,10 +93,12 @@ operations and loops fixes back into C3–C7.
 
 ## C6 — lower passes
 - `lower/pipeline.go` (load-bearing order), `unions.go`, `readonly.go` (**I-READONLY**),
-  `optionalstructs.go`, `validators.go`, `names.go` (**I-NAME**), `imports.go`.
-- Per-pass unit tests; a names test asserting exported-identifier uniqueness on a
-  collision fixture.
+  `optionalstructs.go`, `validators.go`, `names.go` (**I-NAME**).
+- Per-pass unit tests + a real-spec `RunAll` integration test.
 - **Gate:** lower tests green.
+
+> `FileImports` moved to C7: the per-file import set is a pure function of what *emit*
+> renders, so it is co-located and co-tested with the emitter to prevent drift.
 
 ## C7 — emit + golden harness
 - `emit/{emit,writer,types,methods,client}.go`: render Decls (struct/enum/alias/interface
