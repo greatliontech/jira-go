@@ -6,6 +6,7 @@
 package core
 
 import (
+	"context"
 	"encoding/base64"
 	"net/http"
 )
@@ -43,6 +44,27 @@ func BearerToken(accessToken string) Authenticator {
 	cred := "Bearer " + accessToken
 	return AuthenticatorFunc(func(r *http.Request) error {
 		r.Header.Set("Authorization", cred)
+		return nil
+	})
+}
+
+// TokenSource returns a currently-valid OAuth 2.0 access token, refreshing
+// it as needed. It is called once per request (and per retry attempt) with
+// the request's context, so it should cache the token and refresh only near
+// expiry. It must be safe for concurrent use.
+type TokenSource func(ctx context.Context) (string, error)
+
+// BearerTokenSource authenticates with an OAuth 2.0 (3LO) bearer token
+// pulled from src on every request, so a refreshing source keeps requests
+// authenticated without rebuilding the client. A source error fails the
+// request before it is sent.
+func BearerTokenSource(src TokenSource) Authenticator {
+	return AuthenticatorFunc(func(r *http.Request) error {
+		tok, err := src(r.Context())
+		if err != nil {
+			return err
+		}
+		r.Header.Set("Authorization", "Bearer "+tok)
 		return nil
 	})
 }

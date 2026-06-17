@@ -24,11 +24,31 @@ func BasicAuth(email, apiToken string) Option {
 	return WithAuth(core.BasicAuth(email, apiToken))
 }
 
-// OAuth2 authenticates with an OAuth 2.0 (3LO) bearer access token — the
-// access mode for CloudBaseURL. The caller obtains and refreshes the
-// token; this option only attaches it.
+// OAuth2 authenticates with a static OAuth 2.0 (3LO) bearer access token —
+// the access mode for CloudBaseURL. The token is attached as-is; use
+// [OAuth2Source] when it needs refreshing.
 func OAuth2(accessToken string) Option {
 	return WithAuth(core.BearerToken(accessToken))
+}
+
+// TokenSource returns a currently-valid OAuth 2.0 access token, refreshing
+// as needed. A golang.org/x/oauth2.TokenSource adapts in a few lines:
+//
+//	src := func(ctx context.Context) (string, error) {
+//		t, err := ts.Token() // ts is an oauth2.TokenSource
+//		if err != nil {
+//			return "", err
+//		}
+//		return t.AccessToken, nil
+//	}
+type TokenSource = core.TokenSource
+
+// OAuth2Source authenticates with OAuth 2.0 (3LO), pulling a fresh access
+// token from src on every request so a refreshing source keeps the client
+// authenticated without rebuilding it. The interactive authorization-code
+// consent that first mints the token still belongs in your application.
+func OAuth2Source(src TokenSource) Option {
+	return WithAuth(core.BearerTokenSource(src))
 }
 
 // WithAuth installs a custom [Authenticator]. Prefer BasicAuth or OAuth2
