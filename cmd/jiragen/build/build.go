@@ -9,6 +9,8 @@
 package build
 
 import (
+	"strconv"
+
 	"github.com/getkin/kin-openapi/openapi3"
 
 	"github.com/greatliontech/jira-go/cmd/jiragen/ir"
@@ -44,8 +46,10 @@ func FromOpenAPI(doc *openapi3.T, cfg Config) (*ir.Spec, error) {
 		b.apiVer = doc.Info.Version
 	}
 	b.reserveResourceNames()
+	b.reserveSchemaNames()
 	b.buildDecls()
 	b.buildOperations()
+	b.finalizePagination()
 	b.buildErrorType()
 	if b.buildErr != nil {
 		return nil, b.buildErr
@@ -89,8 +93,38 @@ type Builder struct {
 	currentBuildSpec string
 }
 
-// resolvedName returns the Go identifier a spec schema name resolves to,
-// applying initialism normalisation and resource-collision avoidance.
+// reserveSchemaNames assigns a unique Go name to every component schema, in
+// sorted spec-name order, suffixing on collision. Two distinct spec names
+// that normalise to the same Go identifier (e.g. "fields" and "Fields", or
+// a schema colliding with a resource struct) would otherwise collapse — the
+// later one silently dropped at decl registration, and any reference to it
+// re-pointed at the wrong type. Disambiguating here, deterministically,
+// keeps schema Go names unique (the build-stage half of I-NAME).
+func (b *Builder) reserveSchemaNames() {
+	if b.doc.Components == nil {
+		return
+	}
+	claimed := make(map[string]bool, len(b.reserved))
+	for name := range b.reserved {
+		claimed[name] = true
+	}
+	for _, specName := range sortedSchemaNames(b.doc) {
+		base := names.TypeName(specName)
+		if b.reserved[base] {
+			base += "Value" // collides with a resource struct name
+		}
+		goName := base
+		for i := 2; claimed[goName]; i++ {
+			goName = base + strconv.Itoa(i)
+		}
+		claimed[goName] = true
+		b.specNameToGo[specName] = goName
+	}
+}
+
+// resolvedName returns the Go identifier a spec schema name resolves to.
+// Component schema names are assigned up front by reserveSchemaNames; the
+// fallback here is defensive for any name not seen there.
 func (b *Builder) resolvedName(specName string) string {
 	if cached, ok := b.specNameToGo[specName]; ok {
 		return cached

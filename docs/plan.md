@@ -78,10 +78,18 @@ operations and loops fixes back into C3–C7.
 - `build/unions.go`: discriminator → wire-tagged interface + variants; pure-`$ref`
   oneOf/anyOf → untagged interface + required-field probes; discriminator-mapping-only →
   flattened struct.
-- `build/pagination.go`: offset (`PageBean*`) + token (`nextPageToken`) detection (§6).
-- Tests on Jira's actual discriminator/oneOf/anyOf schemas and on a `PageBean*` endpoint
-  and a token endpoint (`/search/jql`).
-- **Gate:** build tests green; union + pagination classification correct on real schemas.
+- `build/pagination.go`: offset (`PageBean*`) + token (`nextPageToken`) detection (§6),
+  including nested-page token envelopes (`*UsageDTO` → `*Page` one level down) via dotted
+  accessors. Schema→Go-name collisions deduped up front (`reserveSchemaNames`) so two
+  distinct schemas (e.g. `fields` vs `Fields`) never collapse to one decl.
+- Tests on Jira's actual discriminator/oneOf/anyOf schemas and on a `PageBean*` endpoint,
+  a top-level token endpoint, and a nested-page token endpoint.
+- **Gate:** build tests green; union + pagination classification correct on real schemas;
+  exact paginated-method counts pinned (63 offset + 8 token).
+
+> Deferred to C7 (need the emit iterator): two POST endpoints carry the cursor in the
+> request **body** (`getBulkChangelogs`, `searchAndReconcile…Post`), so auto-pagination
+> must mutate the body between pages. Detected and rendered when the iterator emits.
 
 ## C6 — lower passes
 - `lower/pipeline.go` (load-bearing order), `unions.go`, `readonly.go` (**I-READONLY**),

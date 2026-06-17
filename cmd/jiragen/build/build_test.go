@@ -149,6 +149,24 @@ func TestDateTimeMappingFires(t *testing.T) {
 	}
 }
 
+func TestSchemaNameCollisionResolved(t *testing.T) {
+	spec := buildVendored(t)
+	// No two decls may share a Go name (build-stage I-NAME).
+	seen := map[string]bool{}
+	for _, d := range spec.Decls {
+		if seen[d.Name] {
+			t.Errorf("duplicate decl name %q (schema→Go-name collision not resolved)", d.Name)
+		}
+		seen[d.Name] = true
+	}
+	// The lowercase "fields" union and the "Fields" struct both normalise to
+	// "Fields"; both must survive under distinct names (the union was
+	// previously dropped, re-pointing its referencer at the wrong struct).
+	if declByName(spec, "Fields") == nil || declByName(spec, "Fields2") == nil {
+		t.Error("fields/Fields collision did not resolve into two distinct decls")
+	}
+}
+
 func TestEnumConstNamesUniqueAndNonEmpty(t *testing.T) {
 	// Across every enum the real spec produces, const names must be
 	// non-empty, unique within the enum, and distinct from the type name
