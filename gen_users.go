@@ -210,7 +210,7 @@ func (s *Users) GetUserDefaultColumns(ctx context.Context, opts *GetUserDefaultC
 //   - Permission to access Jira, to set the calling user's columns.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetUserColumnsParams) (any, error) {
+func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetUserColumnsParams) (json.RawMessage, error) {
 	path := "rest/api/3/user/columns"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
@@ -235,7 +235,7 @@ func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetU
 	if err != nil {
 		return nil, err
 	}
-	var out any
+	var out json.RawMessage
 	if len(respBody) > 0 {
 		if err := json.Unmarshal(respBody, &out); err != nil {
 			return nil, err

@@ -40,12 +40,12 @@ type Myself struct {
 // **[Permissions](#permissions) required:** Permission to access Jira.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *Myself) GetPreference(ctx context.Context, opts *GetPreferenceParams) (*string, error) {
+func (s *Myself) GetPreference(ctx context.Context, opts *GetPreferenceParams) (string, error) {
 	if opts == nil {
-		return nil, errors.New("jira: GetPreferenceParams is required")
+		return "", errors.New("jira: GetPreferenceParams is required")
 	}
 	if opts.Key == "" {
-		return nil, errors.New("jira: GetPreferenceParams.key is required")
+		return "", errors.New("jira: GetPreferenceParams.key is required")
 	}
 	path := "rest/api/3/mypreferences"
 	if q := opts.encode().Encode(); q != "" {
@@ -53,9 +53,9 @@ func (s *Myself) GetPreference(ctx context.Context, opts *GetPreferenceParams) (
 	}
 	var out string
 	if err := s.t.Do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
+		return "", err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // SetPreference set preference

@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"iter"
 	"net/http"
@@ -353,7 +354,7 @@ func (s *Dashboards) GetDashboardItemProperty(ctx context.Context, dashboardID s
 // **[Permissions](#permissions) required:** The user must have edit permisson of the dashboard.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID string, itemID string, propertyKey string, req any) (any, error) {
+func (s *Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID string, itemID string, propertyKey string, req any) (json.RawMessage, error) {
 	if dashboardID == "" {
 		return nil, errors.New("jira: dashboardId is required")
 	}
@@ -363,7 +364,7 @@ func (s *Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID s
 	if propertyKey == "" {
 		return nil, errors.New("jira: propertyKey is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/dashboard/"+url.PathEscape(dashboardID)+"/items/"+url.PathEscape(itemID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}

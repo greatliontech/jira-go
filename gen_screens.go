@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"iter"
 	"net/http"
@@ -162,11 +163,11 @@ func (s *Screens) CreateScreen(ctx context.Context, req ScreenDetails) (*Screen,
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-project
-func (s *Screens) AddFieldToDefaultScreen(ctx context.Context, fieldID string) (any, error) {
+func (s *Screens) AddFieldToDefaultScreen(ctx context.Context, fieldID string) (json.RawMessage, error) {
 	if fieldID == "" {
 		return nil, errors.New("jira: fieldId is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/screens/addToDefault/"+url.PathEscape(fieldID), nil, &out); err != nil {
 		return nil, err
 	}

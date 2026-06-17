@@ -21,12 +21,12 @@ type IssueRedaction struct {
 // Submit a job to redact issue field data. This will trigger the redaction of the data in the specified fields asynchronously.
 //
 // The redaction status can be polled using the job id.
-func (s *IssueRedaction) Redact(ctx context.Context, req BulkRedactionRequest) (*string, error) {
+func (s *IssueRedaction) Redact(ctx context.Context, req BulkRedactionRequest) (string, error) {
 	var out string
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/redact", req, &out); err != nil {
-		return nil, err
+		return "", err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetRedactionStatus get redaction status

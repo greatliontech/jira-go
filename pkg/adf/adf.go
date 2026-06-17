@@ -18,7 +18,7 @@
 //	)
 //	comment := jira.Comment{Body: body}
 //
-// An [Node] marshals straight to ADF JSON, so assigning one to an any-typed
+// A [Node] marshals straight to ADF JSON, so assigning one to an any-typed
 // field produces a valid document. Node types this package does not model
 // can be built with [Raw].
 package adf

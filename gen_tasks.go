@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -55,11 +56,11 @@ func (s *Tasks) GetTask(ctx context.Context, taskID string) (*TaskProgressBeanOb
 //   - Creator of the task.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Tasks) CancelTask(ctx context.Context, taskID string) (any, error) {
+func (s *Tasks) CancelTask(ctx context.Context, taskID string) (json.RawMessage, error) {
 	if taskID == "" {
 		return nil, errors.New("jira: taskId is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/task/"+url.PathEscape(taskID)+"/cancel", nil, &out); err != nil {
 		return nil, err
 	}

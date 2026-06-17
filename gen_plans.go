@@ -42,21 +42,21 @@ func (s *Plans) GetPlans(ctx context.Context, opts *GetPlansParams) (*PageWithCu
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Plans) CreatePlan(ctx context.Context, req CreatePlanRequest, opts *CreatePlanParams) (*int64, error) {
+func (s *Plans) CreatePlan(ctx context.Context, req CreatePlanRequest, opts *CreatePlanParams) (int64, error) {
 	if len(req.IssueSources) == 0 {
-		return nil, errors.New("jira: CreatePlanRequest.issueSources is required")
+		return 0, errors.New("jira: CreatePlanRequest.issueSources is required")
 	}
 	if req.Name == "" {
-		return nil, errors.New("jira: CreatePlanRequest.name is required")
+		return 0, errors.New("jira: CreatePlanRequest.name is required")
 	}
 	if len(req.Name) < 1 {
-		return nil, errors.New("jira: CreatePlanRequest.name must be at least 1 characters")
+		return 0, errors.New("jira: CreatePlanRequest.name must be at least 1 characters")
 	}
 	if len(req.Name) > 255 {
-		return nil, errors.New("jira: CreatePlanRequest.name must be at most 255 characters")
+		return 0, errors.New("jira: CreatePlanRequest.name must be at most 255 characters")
 	}
 	if req.Scheduling.Estimation == "" {
-		return nil, errors.New("jira: CreatePlanRequest.scheduling.estimation is required")
+		return 0, errors.New("jira: CreatePlanRequest.scheduling.estimation is required")
 	}
 	path := "rest/api/3/plans/plan"
 	if q := opts.encode().Encode(); q != "" {
@@ -64,9 +64,9 @@ func (s *Plans) CreatePlan(ctx context.Context, req CreatePlanRequest, opts *Cre
 	}
 	var out int64
 	if err := s.t.Do(ctx, http.MethodPost, path, req, &out); err != nil {
-		return nil, err
+		return 0, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetPlan get plan
@@ -198,15 +198,15 @@ func (s *Plans) ArchivePlan(ctx context.Context, planID int64) error {
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Plans) DuplicatePlan(ctx context.Context, planID int64, req DuplicatePlanRequest) (*int64, error) {
+func (s *Plans) DuplicatePlan(ctx context.Context, planID int64, req DuplicatePlanRequest) (int64, error) {
 	if req.Name == "" {
-		return nil, errors.New("jira: DuplicatePlanRequest.name is required")
+		return 0, errors.New("jira: DuplicatePlanRequest.name is required")
 	}
 	var out int64
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/plans/plan/"+strconv.FormatInt(int64(planID), 10)+"/duplicate", req, &out); err != nil {
-		return nil, err
+		return 0, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // TrashPlan trash plan

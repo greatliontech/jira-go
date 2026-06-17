@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -31,11 +32,11 @@ type ProjectClassificationLevels struct {
 //   - *Administer jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context.Context, projectIDOrKey string) (any, error) {
+func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context.Context, projectIDOrKey string) (json.RawMessage, error) {
 	if projectIDOrKey == "" {
 		return nil, errors.New("jira: projectIdOrKey is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodGet, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/classification-config", nil, &out); err != nil {
 		return nil, err
 	}
@@ -55,11 +56,11 @@ func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context
 //   - *Administer jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *ProjectClassificationLevels) GetDefaultProjectClassification(ctx context.Context, projectIDOrKey string) (any, error) {
+func (s *ProjectClassificationLevels) GetDefaultProjectClassification(ctx context.Context, projectIDOrKey string) (json.RawMessage, error) {
 	if projectIDOrKey == "" {
 		return nil, errors.New("jira: projectIdOrKey is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodGet, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/classification-level/default", nil, &out); err != nil {
 		return nil, err
 	}

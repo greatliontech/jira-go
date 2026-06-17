@@ -41,16 +41,16 @@ func (s *ProjectKeyAndNameValidation) ValidateProjectKey(ctx context.Context, op
 // **[Permissions](#permissions) required:** None.
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *ProjectKeyAndNameValidation) GetValidProjectKey(ctx context.Context, opts *GetValidProjectKeyParams) (*string, error) {
+func (s *ProjectKeyAndNameValidation) GetValidProjectKey(ctx context.Context, opts *GetValidProjectKeyParams) (string, error) {
 	path := "rest/api/3/projectvalidate/validProjectKey"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
 	var out string
 	if err := s.t.Do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
+		return "", err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetValidProjectName get valid project name
@@ -60,12 +60,12 @@ func (s *ProjectKeyAndNameValidation) GetValidProjectKey(ctx context.Context, op
 // **[Permissions](#permissions) required:** None.
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *ProjectKeyAndNameValidation) GetValidProjectName(ctx context.Context, opts *GetValidProjectNameParams) (*string, error) {
+func (s *ProjectKeyAndNameValidation) GetValidProjectName(ctx context.Context, opts *GetValidProjectNameParams) (string, error) {
 	if opts == nil {
-		return nil, errors.New("jira: GetValidProjectNameParams is required")
+		return "", errors.New("jira: GetValidProjectNameParams is required")
 	}
 	if opts.Name == "" {
-		return nil, errors.New("jira: GetValidProjectNameParams.name is required")
+		return "", errors.New("jira: GetValidProjectNameParams.name is required")
 	}
 	path := "rest/api/3/projectvalidate/validProjectName"
 	if q := opts.encode().Encode(); q != "" {
@@ -73,7 +73,7 @@ func (s *ProjectKeyAndNameValidation) GetValidProjectName(ctx context.Context, o
 	}
 	var out string
 	if err := s.t.Do(ctx, http.MethodGet, path, nil, &out); err != nil {
-		return nil, err
+		return "", err
 	}
-	return &out, nil
+	return out, nil
 }

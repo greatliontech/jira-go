@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"iter"
 	"net/http"
@@ -143,7 +144,7 @@ func (s *WorkflowSchemes) ReadWorkflowSchemes(ctx context.Context, req WorkflowS
 //   - *Administer projects* project permission to update project-scoped workflow schemes.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (any, error) {
+func (s *WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (json.RawMessage, error) {
 	if req.Description == "" {
 		return nil, errors.New("jira: WorkflowSchemeUpdateRequest.description is required")
 	}
@@ -153,7 +154,7 @@ func (s *WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeU
 	if req.Name == "" {
 		return nil, errors.New("jira: WorkflowSchemeUpdateRequest.name is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/workflowscheme/update", req, &out); err != nil {
 		return nil, err
 	}

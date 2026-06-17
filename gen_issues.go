@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"iter"
 	"net/http"
@@ -158,12 +159,12 @@ func (s *Issues) CreateIssue(ctx context.Context, req IssueUpdateDetails, opts *
 // **Rate limiting:** Only a single request per jira instance can be active at any given time.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Issues) ArchiveIssuesAsync(ctx context.Context, req ArchiveIssueAsyncRequest) (*string, error) {
+func (s *Issues) ArchiveIssuesAsync(ctx context.Context, req ArchiveIssueAsyncRequest) (string, error) {
 	var out string
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/issue/archive", req, &out); err != nil {
-		return nil, err
+		return "", err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // ArchiveIssues archive issue(s) by issue ID/key
@@ -428,7 +429,7 @@ func (s *Issues) GetIssue(ctx context.Context, issueIDOrKey string, opts *GetIss
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (any, error) {
+func (s *Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (json.RawMessage, error) {
 	if issueIDOrKey == "" {
 		return nil, errors.New("jira: issueIdOrKey is required")
 	}
@@ -436,7 +437,7 @@ func (s *Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUp
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPut, path, req, &out); err != nil {
 		return nil, err
 	}

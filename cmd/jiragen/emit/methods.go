@@ -86,24 +86,50 @@ func isRawBytesReturn(m *ir.Method) bool {
 	return m.HTTPCall.RespKind == ir.RespRawBytes
 }
 
-// returnsByValue reports whether a schemaless return type is already a
-// reference type (json.RawMessage is a []byte, any is an interface) and so is
-// returned by value, not pointer-wrapped — *json.RawMessage / *any are warts.
+// returnsByValue reports whether a JSON-value return type is returned by
+// value rather than pointer-wrapped. Reference types (json.RawMessage, any)
+// must not be wrapped, and a bare scalar reads better as (string, error) than
+// (*string, error) — absence is conveyed by the error, not a nil pointer.
 func returnsByValue(t *ir.Type) bool {
 	switch t.GoExpr() {
-	case "json.RawMessage", "any":
+	case "json.RawMessage", "any",
+		"string", "bool",
+		"int", "int8", "int16", "int32", "int64",
+		"uint", "uint8", "uint16", "uint32", "uint64",
+		"float32", "float64", "json.Number":
 		return true
 	}
 	return false
 }
 
-// zeroForReturn returns the leading zero-value(s) (with trailing comma) for
-// a `return X, err` line, or "" for error-only methods.
+// zeroForReturn returns the leading zero-value(s) (with trailing ", ") for a
+// `return X, err` line, or "" for error-only methods.
 func zeroForReturn(m *ir.Method) string {
-	if m.Returns != nil {
-		return "nil, "
+	if m.Returns == nil {
+		return ""
 	}
-	return ""
+	return zeroLiteral(m) + ", "
+}
+
+// zeroLiteral is the Go zero literal for a method's return value: nil for
+// pointer-wrapped and reference returns, the scalar zero for by-value returns.
+func zeroLiteral(m *ir.Method) string {
+	if m.Returns == nil {
+		return ""
+	}
+	if m.Returns.IsSlice() || isInterfaceReturn(m) || isRawBytesReturn(m) || !returnsByValue(m.Returns) {
+		return "nil"
+	}
+	switch m.Returns.GoExpr() {
+	case "string", "json.Number":
+		return `""`
+	case "bool":
+		return "false"
+	case "json.RawMessage", "any":
+		return "nil"
+	default:
+		return "0"
+	}
 }
 
 func writePathParamValidators(w *fileWriter, spec *ir.Spec, m *ir.Method) {
@@ -228,7 +254,7 @@ func writeJSONHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
 		w.printf("\treturn decode%s(raw)\n", m.HTTPCall.RespType.GoExpr())
 	default: // RespJSONValue
 		w.printf("\tvar out %s\n", m.HTTPCall.RespType.GoExpr())
-		w.printf("\tif err := s.t.Do(ctx, %s, %s, %s, &out); err != nil {\n\t\treturn nil, err\n\t}\n", verb, pathExpr, bodyArg)
+		w.printf("\tif err := s.t.Do(ctx, %s, %s, %s, &out); err != nil {\n\t\treturn %serr\n\t}\n", verb, pathExpr, bodyArg, zeroForReturn(m))
 		w.printf("\treturn %sout, nil\n", returnAmp(m.Returns))
 	}
 }

@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -243,14 +244,14 @@ func (s *IssueProperties) GetIssueProperty(ctx context.Context, issueIDOrKey str
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueProperties) SetIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string, req any) (any, error) {
+func (s *IssueProperties) SetIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string, req any) (json.RawMessage, error) {
 	if issueIDOrKey == "" {
 		return nil, errors.New("jira: issueIdOrKey is required")
 	}
 	if propertyKey == "" {
 		return nil, errors.New("jira: propertyKey is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/issue/"+url.PathEscape(issueIDOrKey)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}

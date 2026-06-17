@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -70,14 +71,14 @@ func (s *ProjectProperties) GetProjectProperty(ctx context.Context, projectIDOrK
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) or *Administer Projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for the project in which the property is created.
 //
 // Required OAuth2 scopes: manage:jira-project
-func (s *ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string, req any) (any, error) {
+func (s *ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string, req any) (json.RawMessage, error) {
 	if projectIDOrKey == "" {
 		return nil, errors.New("jira: projectIdOrKey is required")
 	}
 	if propertyKey == "" {
 		return nil, errors.New("jira: propertyKey is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}

@@ -4,6 +4,7 @@ package jira
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -76,14 +77,14 @@ func (s *IssueTypeProperties) GetIssueTypeProperty(ctx context.Context, issueTyp
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string, req any) (any, error) {
+func (s *IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string, req any) (json.RawMessage, error) {
 	if issueTypeID == "" {
 		return nil, errors.New("jira: issueTypeId is required")
 	}
 	if propertyKey == "" {
 		return nil, errors.New("jira: propertyKey is required")
 	}
-	var out any
+	var out json.RawMessage
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/issuetype/"+url.PathEscape(issueTypeID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}

@@ -87,6 +87,8 @@ func ClientCredentials(clientID, clientSecret string, opts ...ClientCredentialsO
 	}
 	// ReuseTokenSource (under TokenSource) caches the token and is safe for
 	// concurrent use; it refetches only when the current token is near expiry.
+	// The token-endpoint fetch uses this background context, not the per-request
+	// context — fine, since refreshes are infrequent and shared across requests.
 	ts := cc.TokenSource(context.Background())
 	return OAuth2Source(func(ctx context.Context) (string, error) {
 		t, err := ts.Token()

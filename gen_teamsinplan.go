@@ -125,24 +125,24 @@ func (s *TeamsInPlan) RemoveAtlassianTeam(ctx context.Context, planID int64, atl
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *TeamsInPlan) CreatePlanOnlyTeam(ctx context.Context, planID int64, req CreatePlanOnlyTeamRequest) (*int64, error) {
+func (s *TeamsInPlan) CreatePlanOnlyTeam(ctx context.Context, planID int64, req CreatePlanOnlyTeamRequest) (int64, error) {
 	if req.Name == "" {
-		return nil, errors.New("jira: CreatePlanOnlyTeamRequest.name is required")
+		return 0, errors.New("jira: CreatePlanOnlyTeamRequest.name is required")
 	}
 	if len(req.Name) < 1 {
-		return nil, errors.New("jira: CreatePlanOnlyTeamRequest.name must be at least 1 characters")
+		return 0, errors.New("jira: CreatePlanOnlyTeamRequest.name must be at least 1 characters")
 	}
 	if len(req.Name) > 255 {
-		return nil, errors.New("jira: CreatePlanOnlyTeamRequest.name must be at most 255 characters")
+		return 0, errors.New("jira: CreatePlanOnlyTeamRequest.name must be at most 255 characters")
 	}
 	if req.PlanningStyle == "" {
-		return nil, errors.New("jira: CreatePlanOnlyTeamRequest.planningStyle is required")
+		return 0, errors.New("jira: CreatePlanOnlyTeamRequest.planningStyle is required")
 	}
 	var out int64
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/plans/plan/"+strconv.FormatInt(int64(planID), 10)+"/team/planonly", req, &out); err != nil {
-		return nil, err
+		return 0, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetPlanOnlyTeam get plan-only team

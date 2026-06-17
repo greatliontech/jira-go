@@ -430,6 +430,11 @@ func (b *Builder) applyJSONResponse(m *ir.Method, op *openapi3.Operation, mt *op
 	}
 	t := b.resolveType(mt.Schema, Context{Parent: parent, Field: "response"})
 	if t != nil {
+		// A fully-open response object resolves to `any`; deliver raw JSON
+		// instead of a stringly-typed any the caller must re-decode.
+		if t.GoExpr() == "any" {
+			t = ir.Raw("json.RawMessage", "encoding/json")
+		}
 		// Inline-object promotion returns *<Name>; strip the outer pointer
 		// so the return type is the value (emit adds its own pointer).
 		if t.IsPointer() && t.Elem != nil && t.Elem.IsNamed() {
