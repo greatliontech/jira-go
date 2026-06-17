@@ -27,11 +27,12 @@ func TestPaginationDetectedReal(t *testing.T) {
 			}
 		}
 	}
-	// Exact counts on the pinned vendored spec (regression guard): 63
-	// offset PageBean endpoints + 8 token endpoints (1 top-level search +
-	// 7 nested *UsageDTO page envelopes).
-	if offset != 63 {
-		t.Errorf("offset-paginated methods = %d, want 63", offset)
+	// Exact counts on the pinned vendored spec (regression guard): 64
+	// offset PageBean endpoints (incl. findUserKeysByQuery, whose page-size
+	// param is the singular "maxResult") + 8 token endpoints (1 top-level
+	// search + 7 nested *UsageDTO page envelopes).
+	if offset != 64 {
+		t.Errorf("offset-paginated methods = %d, want 64", offset)
 	}
 	if token != 8 {
 		t.Errorf("token-paginated methods = %d, want 8", token)

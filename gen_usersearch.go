@@ -318,6 +318,45 @@ func (s *UserSearch) FindUserKeysByQuery(ctx context.Context, opts *FindUserKeys
 	return &out, nil
 }
 
+// FindUserKeysByQueryAll iterates every page of FindUserKeysByQuery, yielding one UserKey per step.
+// Break out of the range loop to stop early.
+func (s *UserSearch) FindUserKeysByQueryAll(ctx context.Context, opts *FindUserKeysByQueryParams) iter.Seq2[UserKey, error] {
+	return func(yield func(UserKey, error) bool) {
+		var p FindUserKeysByQueryParams
+		if opts != nil {
+			p = *opts
+		}
+		for {
+			if err := ctx.Err(); err != nil {
+				var zero UserKey
+				yield(zero, err)
+				return
+			}
+			resp, err := s.FindUserKeysByQuery(ctx, &p)
+			if err != nil {
+				var zero UserKey
+				yield(zero, err)
+				return
+			}
+			for _, it := range resp.Values {
+				if !yield(it, nil) {
+					return
+				}
+			}
+			if len(resp.Values) == 0 {
+				return
+			}
+			if resp.IsLast {
+				return
+			}
+			if int64(p.StartAt)+int64(len(resp.Values)) >= int64(resp.Total) {
+				return
+			}
+			p.StartAt += int64(len(resp.Values))
+		}
+	}
+}
+
 // FindUsersWithBrowsePermission find users with browse permission
 //
 // Returns a list of users who fulfill these criteria:

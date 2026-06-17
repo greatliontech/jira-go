@@ -73,7 +73,7 @@ func (b *Builder) detectPagination(m *ir.Method) *ir.Pagination {
 				ItemsField:      itemsField,
 				NextTokenField:  nextField,
 				NextTokenParam:  tokenParam,
-				MaxResultsParam: fieldGoName(params, "maxResults"),
+				MaxResultsParam: maxResultsField(params),
 			}
 		}
 		// Nested: the response wraps a *Page{nextPageToken, values} under a
@@ -87,7 +87,7 @@ func (b *Builder) detectPagination(m *ir.Method) *ir.Pagination {
 				ItemsField:      env + "." + items,
 				NextTokenField:  env + "." + fieldGoName(page, "nextPageToken"),
 				NextTokenParam:  tokenParam,
-				MaxResultsParam: fieldGoName(params, "maxResults"),
+				MaxResultsParam: maxResultsField(params),
 			}
 		}
 	}
@@ -95,7 +95,7 @@ func (b *Builder) detectPagination(m *ir.Method) *ir.Pagination {
 	// Offset (PageBean) shape.
 	if fieldGoName(resp, "startAt") != "" && itemsField != "" {
 		startAt := fieldGoName(params, "startAt")
-		maxResults := fieldGoName(params, "maxResults")
+		maxResults := maxResultsField(params)
 		if startAt != "" && maxResults != "" {
 			return &ir.Pagination{
 				Shape:           ir.PaginationOffset,
@@ -188,6 +188,17 @@ func fieldGoName(d *ir.Decl, jsonName string) string {
 		}
 	}
 	return ""
+}
+
+// maxResultsField returns the opts field controlling page size. The
+// conventional name is "maxResults"; a few endpoints (findUserKeysByQuery,
+// getBulkScreenTabs) use the singular "maxResult", which would otherwise hide
+// their pagination.
+func maxResultsField(d *ir.Decl) string {
+	if n := fieldGoName(d, "maxResults"); n != "" {
+		return n
+	}
+	return fieldGoName(d, "maxResult")
 }
 
 // fieldType returns the type of the field with the given JSON name, or nil.

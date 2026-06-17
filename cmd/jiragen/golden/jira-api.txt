@@ -1716,6 +1716,7 @@ func (*UserProperties) SetUserProperty(ctx context.Context, propertyKey string, 
 func (*UserSearch) FindAssignableUsers(ctx context.Context, opts *FindAssignableUsersParams) ([]User, error)
 func (*UserSearch) FindBulkAssignableUsers(ctx context.Context, opts *FindBulkAssignableUsersParams) ([]User, error)
 func (*UserSearch) FindUserKeysByQuery(ctx context.Context, opts *FindUserKeysByQueryParams) (*PageBeanUserKey, error)
+func (*UserSearch) FindUserKeysByQueryAll(ctx context.Context, opts *FindUserKeysByQueryParams) iter.Seq2[UserKey, error]
 func (*UserSearch) FindUsers(ctx context.Context, opts *FindUsersParams) ([]User, error)
 func (*UserSearch) FindUsersByQuery(ctx context.Context, opts *FindUsersByQueryParams) (*PageBeanUser, error)
 func (*UserSearch) FindUsersByQueryAll(ctx context.Context, opts *FindUsersByQueryParams) iter.Seq2[User, error]
