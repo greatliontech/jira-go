@@ -4,7 +4,6 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"iter"
 	"net/http"
@@ -290,12 +289,8 @@ func (s *Filters) GetColumns(ctx context.Context, id int64) ([]ColumnItem, error
 //   - filters shared with the public.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Filters) SetColumns(ctx context.Context, id int64, req ColumnRequestBody) (json.RawMessage, error) {
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/filter/"+strconv.FormatInt(int64(id), 10)+"/columns", req, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+func (s *Filters) SetColumns(ctx context.Context, id int64, req ColumnRequestBody) error {
+	return s.t.Do(ctx, http.MethodPut, "rest/api/3/filter/"+strconv.FormatInt(int64(id), 10)+"/columns", req, nil)
 }
 
 // ResetColumns reset columns

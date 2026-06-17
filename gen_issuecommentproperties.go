@@ -4,7 +4,6 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -85,18 +84,14 @@ func (s *IssueCommentProperties) GetCommentProperty(ctx context.Context, comment
 //   - *Edit Own Comments* [project permission](https://confluence.atlassian.com/x/yodKLg) to create or update the value of a property on a comment created by the user.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueCommentProperties) SetCommentProperty(ctx context.Context, commentID string, propertyKey string, req any) (json.RawMessage, error) {
+func (s *IssueCommentProperties) SetCommentProperty(ctx context.Context, commentID string, propertyKey string, req any) error {
 	if commentID == "" {
-		return nil, errors.New("jira: commentId is required")
+		return errors.New("jira: commentId is required")
 	}
 	if propertyKey == "" {
-		return nil, errors.New("jira: propertyKey is required")
+		return errors.New("jira: propertyKey is required")
 	}
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/comment/"+url.PathEscape(commentID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return s.t.Do(ctx, http.MethodPut, "rest/api/3/comment/"+url.PathEscape(commentID)+"/properties/"+url.PathEscape(propertyKey), req, nil)
 }
 
 // DeleteCommentProperty delete comment property

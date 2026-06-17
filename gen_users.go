@@ -5,7 +5,6 @@ package jira
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"iter"
 	"mime/multipart"
@@ -210,7 +209,7 @@ func (s *Users) GetUserDefaultColumns(ctx context.Context, opts *GetUserDefaultC
 //   - Permission to access Jira, to set the calling user's columns.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetUserColumnsParams) (json.RawMessage, error) {
+func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetUserColumnsParams) error {
 	path := "rest/api/3/user/columns"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
@@ -219,11 +218,11 @@ func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetU
 	mw := multipart.NewWriter(&buf)
 	for _, v := range columns {
 		if err := mw.WriteField("columns", v); err != nil {
-			return nil, err
+			return err
 		}
 	}
 	if err := mw.Close(); err != nil {
-		return nil, err
+		return err
 	}
 	r := transport.RawRequest{
 		RawBody:     &buf,
@@ -233,15 +232,10 @@ func (s *Users) SetUserColumns(ctx context.Context, columns []string, opts *SetU
 	r.Headers.Set("X-Atlassian-Token", "no-check")
 	respBody, _, err := s.t.DoRaw(ctx, http.MethodPut, path, r)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	var out json.RawMessage
-	if len(respBody) > 0 {
-		if err := json.Unmarshal(respBody, &out); err != nil {
-			return nil, err
-		}
-	}
-	return out, nil
+	_ = respBody
+	return nil
 }
 
 // ResetUserColumns reset user default columns

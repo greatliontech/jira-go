@@ -4,7 +4,6 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -97,21 +96,17 @@ func (s *IssueWorklogProperties) GetWorklogProperty(ctx context.Context, issueID
 //   - If the worklog has visibility restrictions, belongs to the group or has the role visibility is restricted to.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueWorklogProperties) SetWorklogProperty(ctx context.Context, issueIDOrKey string, worklogID string, propertyKey string, req any) (json.RawMessage, error) {
+func (s *IssueWorklogProperties) SetWorklogProperty(ctx context.Context, issueIDOrKey string, worklogID string, propertyKey string, req any) error {
 	if issueIDOrKey == "" {
-		return nil, errors.New("jira: issueIdOrKey is required")
+		return errors.New("jira: issueIdOrKey is required")
 	}
 	if worklogID == "" {
-		return nil, errors.New("jira: worklogId is required")
+		return errors.New("jira: worklogId is required")
 	}
 	if propertyKey == "" {
-		return nil, errors.New("jira: propertyKey is required")
+		return errors.New("jira: propertyKey is required")
 	}
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/issue/"+url.PathEscape(issueIDOrKey)+"/worklog/"+url.PathEscape(worklogID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return s.t.Do(ctx, http.MethodPut, "rest/api/3/issue/"+url.PathEscape(issueIDOrKey)+"/worklog/"+url.PathEscape(worklogID)+"/properties/"+url.PathEscape(propertyKey), req, nil)
 }
 
 // DeleteWorklogProperty delete worklog property

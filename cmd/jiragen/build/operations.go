@@ -359,11 +359,20 @@ func isBinarySchema(s *openapi3.Schema) bool {
 func (b *Builder) applyResponse(m *ir.Method, op *openapi3.Operation) {
 	// Deliberate shaping overrides (see overrides.go) take precedence over
 	// the spec's content-type-driven classification.
-	if overrideFor(op).response == responseBinaryStream {
+	switch ov := overrideFor(op); ov.response {
+	case responseBinaryStream:
 		m.Returns = ir.Prim("io.ReadCloser", "io")
 		m.HTTPCall.RespKind = ir.RespRawBytes
 		m.HTTPCall.RespType = m.Returns
 		m.HTTPCall.Accept = "*/*"
+		return
+	case responseTyped:
+		m.Returns = ir.Named(ov.responseType)
+		m.HTTPCall.RespKind = ir.RespJSONValue
+		m.HTTPCall.RespType = m.Returns
+		return
+	case responseNoContent:
+		m.HTTPCall.RespKind = ir.RespNone
 		return
 	}
 	if op.Responses == nil {

@@ -229,6 +229,11 @@ func TestNoJSONResponseDropped(t *testing.T) {
 			if op.Deprecated || !hasModelable2xxJSON(op) {
 				continue
 			}
+			// Operations whose untyped {} 2xx body is a deliberate empty
+			// acknowledgment are modeled as error-only on purpose (overrides.go).
+			if _, ok := explicitNoContent[op.OperationID]; ok {
+				continue
+			}
 			tag := "Untagged"
 			if len(op.Tags) > 0 {
 				tag = op.Tags[0]

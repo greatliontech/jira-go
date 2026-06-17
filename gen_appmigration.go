@@ -24,9 +24,9 @@ type AppMigration struct {
 // The values of up to 200 custom fields can be updated.
 //
 // **[Permissions](#permissions) required:** Only Connect apps can make this request
-func (s *AppMigration) AppIssueFieldValueUpdateResourceUpdateIssueFieldsPut(ctx context.Context, atlassianTransferID string, req ConnectCustomFieldValues) (json.RawMessage, error) {
+func (s *AppMigration) AppIssueFieldValueUpdateResourceUpdateIssueFieldsPut(ctx context.Context, atlassianTransferID string, req ConnectCustomFieldValues) error {
 	if atlassianTransferID == "" {
-		return nil, errors.New("jira: Atlassian-Transfer-Id is required")
+		return errors.New("jira: Atlassian-Transfer-Id is required")
 	}
 	r := transport.RawRequest{
 		JSONBody: req,
@@ -37,15 +37,10 @@ func (s *AppMigration) AppIssueFieldValueUpdateResourceUpdateIssueFieldsPut(ctx 
 	}
 	body, _, err := s.t.DoRaw(ctx, http.MethodPut, "rest/atlassian-connect/1/migration/field", r)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	var out json.RawMessage
-	if len(body) > 0 {
-		if err := json.Unmarshal(body, &out); err != nil {
-			return nil, err
-		}
-	}
-	return out, nil
+	_ = body
+	return nil
 }
 
 // MigrationResourceUpdateEntityPropertiesValuePut bulk update entity properties

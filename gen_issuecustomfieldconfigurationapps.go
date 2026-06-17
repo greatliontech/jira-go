@@ -4,7 +4,6 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"iter"
 	"net/http"
@@ -174,22 +173,18 @@ func (s *IssueCustomFieldConfigurationApps) GetCustomFieldConfigurationAll(ctx c
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg). Jira permissions are not required for the Forge app that created the custom field type.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx context.Context, fieldIDOrKey string, req CustomFieldConfigurations) (json.RawMessage, error) {
+func (s *IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx context.Context, fieldIDOrKey string, req CustomFieldConfigurations) error {
 	if fieldIDOrKey == "" {
-		return nil, errors.New("jira: fieldIdOrKey is required")
+		return errors.New("jira: fieldIdOrKey is required")
 	}
 	if len(req.Configurations) == 0 {
-		return nil, errors.New("jira: CustomFieldConfigurations.configurations is required")
+		return errors.New("jira: CustomFieldConfigurations.configurations is required")
 	}
 	if uint64(len(req.Configurations)) < 1 {
-		return nil, errors.New("jira: CustomFieldConfigurations.configurations must contain at least 1 items")
+		return errors.New("jira: CustomFieldConfigurations.configurations must contain at least 1 items")
 	}
 	if uint64(len(req.Configurations)) > 1000 {
-		return nil, errors.New("jira: CustomFieldConfigurations.configurations must contain at most 1000 items")
+		return errors.New("jira: CustomFieldConfigurations.configurations must contain at most 1000 items")
 	}
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/app/field/"+url.PathEscape(fieldIDOrKey)+"/context/configuration", req, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return s.t.Do(ctx, http.MethodPut, "rest/api/3/app/field/"+url.PathEscape(fieldIDOrKey)+"/context/configuration", req, nil)
 }

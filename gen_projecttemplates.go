@@ -4,7 +4,6 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -57,18 +56,14 @@ func (s *ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, 
 // ***Note: Custom Templates are only supported for Jira Enterprise edition.***
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) (json.RawMessage, error) {
+func (s *ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) error {
 	if req.TemplateDescription != "" && len(req.TemplateDescription) > 150 {
-		return nil, errors.New("jira: EditTemplateRequest.templateDescription must be at most 150 characters")
+		return errors.New("jira: EditTemplateRequest.templateDescription must be at most 150 characters")
 	}
 	if req.TemplateName != "" && len(req.TemplateName) > 50 {
-		return nil, errors.New("jira: EditTemplateRequest.templateName must be at most 50 characters")
+		return errors.New("jira: EditTemplateRequest.templateName must be at most 50 characters")
 	}
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/project-template/edit-template", req, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return s.t.Do(ctx, http.MethodPut, "rest/api/3/project-template/edit-template", req, nil)
 }
 
 // LiveTemplate gets a custom project template
@@ -101,22 +96,18 @@ func (s *ProjectTemplates) LiveTemplate(ctx context.Context, opts *LiveTemplateP
 // ***Note: Custom Templates are only supported for Jira Enterprise edition.***
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) (json.RawMessage, error) {
+func (s *ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) error {
 	if opts == nil {
-		return nil, errors.New("jira: RemoveTemplateParams is required")
+		return errors.New("jira: RemoveTemplateParams is required")
 	}
 	if opts.TemplateKey == "" {
-		return nil, errors.New("jira: RemoveTemplateParams.templateKey is required")
+		return errors.New("jira: RemoveTemplateParams.templateKey is required")
 	}
 	path := "rest/api/3/project-template/remove-template"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodDelete, path, nil, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return s.t.Do(ctx, http.MethodDelete, path, nil, nil)
 }
 
 // SaveTemplate save a custom project template

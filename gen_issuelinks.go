@@ -4,7 +4,6 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -38,12 +37,8 @@ type IssueLinks struct {
 //   - If the comment has visibility restrictions, belongs to the group or has the role visibility is restricted to.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueLinks) LinkIssues(ctx context.Context, req LinkIssueRequestJSONBean) (json.RawMessage, error) {
-	var out json.RawMessage
-	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/issueLink", req, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
+func (s *IssueLinks) LinkIssues(ctx context.Context, req LinkIssueRequestJSONBean) error {
+	return s.t.Do(ctx, http.MethodPost, "rest/api/3/issueLink", req, nil)
 }
 
 // GetIssueLink get issue link
