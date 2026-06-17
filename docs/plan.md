@@ -57,9 +57,22 @@ operations and loops fixes back into C3–C7.
   classification (json-value/json-list/raw-bytes/none); `operationId`→method name +
   initialisms; deprecated filter; scopes; single base server.
 - `build/errors.go`: detect `ErrorCollection` → `Spec.ErrorType`.
+- `build/overrides.go`: the override layer (structural rules + explicit table) for
+  endpoints the spec models poorly. C4 decision: under-declared binary downloads
+  (`getAttachmentContent` via the 206 signal, `getAttachmentThumbnail` explicit) →
+  `(io.ReadCloser, error)`.
 - Tests: representative ops (getIssue with query opts, addAttachment multipart, avatar
-  binary response, a 204-no-content op); **I-COVER** count assertion.
+  binary response, attachment-download override, a 204-no-content op); **I-COVER** count
+  assertion.
 - **Gate:** build tests green; emitted-op count == filtered-spec-op count.
+
+> Deferred to C7 (need the emit stage to render the method shape), expressed through the
+> same override layer — deliberate generator work, not gaps:
+> - **Idiomatic attachment upload**: replace the spec's `[]MultipartFile` body with
+>   `AddAttachment(ctx, key, files ...FileUpload)` (`FileUpload{Name, Content io.Reader,
+>   ContentType}`), sending `file` parts with `X-Atlassian-Token: no-check`.
+> - **Async-result handling**: for ~14 only-3xx-success operations, capture the `Location`
+>   (disable redirect-following for those) and return the task id so callers can poll.
 
 ## C5 — build: unions + pagination
 - `build/unions.go`: discriminator → wire-tagged interface + variants; pure-`$ref`

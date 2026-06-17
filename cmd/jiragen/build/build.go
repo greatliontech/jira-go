@@ -45,6 +45,8 @@ func FromOpenAPI(doc *openapi3.T, cfg Config) (*ir.Spec, error) {
 	}
 	b.reserveResourceNames()
 	b.buildDecls()
+	b.buildOperations()
+	b.buildErrorType()
 	if b.buildErr != nil {
 		return nil, b.buildErr
 	}

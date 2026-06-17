@@ -185,4 +185,21 @@ func TestBuildDeterministic(t *testing.T) {
 			t.Fatalf("decl order differs at %d: %q vs %q", i, a.Decls[i].Name, b.Decls[i].Name)
 		}
 	}
+	if len(a.Resources) != len(b.Resources) {
+		t.Fatalf("resource counts differ: %d vs %d", len(a.Resources), len(b.Resources))
+	}
+	for i := range a.Resources {
+		ra, rb := a.Resources[i], b.Resources[i]
+		if ra.Name != rb.Name {
+			t.Fatalf("resource order differs at %d: %q vs %q", i, ra.Name, rb.Name)
+		}
+		if len(ra.Methods) != len(rb.Methods) {
+			t.Fatalf("%s method counts differ: %d vs %d", ra.Name, len(ra.Methods), len(rb.Methods))
+		}
+		for j := range ra.Methods {
+			if ra.Methods[j].Name != rb.Methods[j].Name {
+				t.Fatalf("%s method order differs at %d: %q vs %q", ra.Name, j, ra.Methods[j].Name, rb.Methods[j].Name)
+			}
+		}
+	}
 }

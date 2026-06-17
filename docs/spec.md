@@ -128,6 +128,17 @@ OpenAPI document → `ir.Spec`. Single recursive type-resolution dispatch (`reso
 - **pagination:** detect the two Jira shapes (§6).
 - **errors:** detect the shared error schema (`ErrorCollection`) and record it as
   `Spec.ErrorType`.
+- **overrides** (`build/overrides.go`): the deliberate shaping decisions for operations
+  the upstream spec models *badly* — the IR exists precisely so the generated Go is not
+  bound by the spec's framing. The API genuinely supports these; the spec describes them
+  poorly, so we generate the idiomatic form instead. Decisions are expressed as structural
+  **rules** where a clean signal exists (so they survive a spec refresh) and as an explicit
+  operationId table where none does, all in one reviewable file. Current decisions: a 206
+  Partial Content response (or an explicit entry) marks an under-declared binary download
+  and is modeled as `(io.ReadCloser, error)`. Reserved for the emit chunk: idiomatic file
+  upload (replacing the spec's `[]MultipartFile` body) and async-result handling (returning
+  the task/`Location` for 3xx-success operations). This is *not* "inventing capabilities the
+  API lacks" — it is choosing the best Go projection of capabilities the API has.
 
 ### 3.4 lower (`cmd/jiragen/lower`)
 IR → IR idiomatic passes, applied in a load-bearing order:
