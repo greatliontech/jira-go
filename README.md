@@ -105,6 +105,25 @@ params:
 c.Issues.GetIssue(ctx, "PROJ-123", &jira.GetIssueParams{FailFast: jira.Ptr(false)})
 ```
 
+For a whole-struct view, the [`pkg/fields`](pkg/fields) codec maps the field map to and from
+a struct with `jira:` tags — a wrap key handles reference shapes, nested structs recurse, and
+a three-state `Optional` distinguishes set / clear / leave-alone for partial updates:
+
+```go
+import "github.com/greatliontech/jira-go/pkg/fields"
+
+type Issue struct {
+    Summary  string                  `jira:"summary"`
+    Project  string                  `jira:"project,key"`        // ⇄ {"key":"PROJ"}
+    Points   float64                 `jira:"customfield_10016"`
+    Assignee fields.Optional[string] `jira:"assignee,accountId"` // set / clear / leave
+}
+
+var iss Issue
+fields.Unmarshal(issue.Fields, &iss)                           // read
+m, _ := fields.Marshal(Issue{Summary: "Hi", Project: "PROJ"}) // write
+```
+
 ### Error handling
 
 Non-2xx responses are returned as `*jira.APIError`:
