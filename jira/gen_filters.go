@@ -289,12 +289,12 @@ func (s *Filters) GetColumns(ctx context.Context, id int64) ([]ColumnItem, error
 //   - filters shared with the public.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Filters) SetColumns(ctx context.Context, id int64, req ColumnRequestBody) (*any, error) {
+func (s *Filters) SetColumns(ctx context.Context, id int64, req ColumnRequestBody) (any, error) {
 	var out any
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/filter/"+strconv.FormatInt(int64(id), 10)+"/columns", req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // ResetColumns reset columns

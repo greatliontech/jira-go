@@ -401,7 +401,6 @@ func writeExtraMapCodec(w *fileWriter, d *ir.Decl) {
 	w.write("\tif err != nil { return nil, err }\n")
 	w.write("\tvar out map[string]json.RawMessage\n")
 	w.write("\tif err := json.Unmarshal(base, &out); err != nil { return nil, err }\n")
-	w.write("\tdelete(out, \"-\")\n")
 	w.write("\tfor k, val := range v.Extra {\n")
 	w.write("\t\traw, err := json.Marshal(val)\n")
 	w.write("\t\tif err != nil { return nil, err }\n")

@@ -173,7 +173,7 @@ func (s *IssueCustomFieldConfigurationApps) GetCustomFieldConfigurationAll(ctx c
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg). Jira permissions are not required for the Forge app that created the custom field type.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx context.Context, fieldIDOrKey string, req CustomFieldConfigurations) (*any, error) {
+func (s *IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx context.Context, fieldIDOrKey string, req CustomFieldConfigurations) (any, error) {
 	if fieldIDOrKey == "" {
 		return nil, errors.New("jira: fieldIdOrKey is required")
 	}
@@ -190,5 +190,5 @@ func (s *IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx c
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/app/field/"+url.PathEscape(fieldIDOrKey)+"/context/configuration", req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }

@@ -76,7 +76,7 @@ func (s *IssueTypeProperties) GetIssueTypeProperty(ctx context.Context, issueTyp
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string, req any) (*any, error) {
+func (s *IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string, req any) (any, error) {
 	if issueTypeID == "" {
 		return nil, errors.New("jira: issueTypeId is required")
 	}
@@ -87,7 +87,7 @@ func (s *IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTyp
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/issuetype/"+url.PathEscape(issueTypeID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // DeleteIssueTypeProperty delete issue type property

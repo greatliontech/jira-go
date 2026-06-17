@@ -975,7 +975,7 @@ func (*AnnouncementBanner) GetBanner(ctx context.Context) (*AnnouncementBannerCo
 func (*AnnouncementBanner) SetBanner(ctx context.Context, req AnnouncementBannerConfigurationUpdate) error
 func (*AppDataPolicies) GetPolicies(ctx context.Context, opts *GetPoliciesParams) (*ProjectDataPolicies, error)
 func (*AppDataPolicies) GetPolicy(ctx context.Context) (*WorkspaceDataPolicy, error)
-func (*AppMigration) AppIssueFieldValueUpdateResourceUpdateIssueFieldsPut(ctx context.Context, atlassianTransferID string, req ConnectCustomFieldValues) (*any, error)
+func (*AppMigration) AppIssueFieldValueUpdateResourceUpdateIssueFieldsPut(ctx context.Context, atlassianTransferID string, req ConnectCustomFieldValues) (any, error)
 func (*AppMigration) MigrationResourceUpdateEntityPropertiesValuePut(ctx context.Context, entityType AppMigrationEntityType, atlassianTransferID string, req []EntityPropertyDetails) error
 func (*AppMigration) MigrationResourceWorkflowRuleSearchPost(ctx context.Context, atlassianTransferID string, req WorkflowRulesSearch) (*WorkflowRulesSearchDetails, error)
 func (*AppProperties) AddonPropertiesResourceDeleteAddonPropertyDelete(ctx context.Context, addonKey string, propertyKey string) error
@@ -1033,7 +1033,7 @@ func (*Dashboards) GetDashboardItemPropertyKeys(ctx context.Context, dashboardID
 func (*Dashboards) GetDashboardsPaginated(ctx context.Context, opts *GetDashboardsPaginatedParams) (*PageBeanDashboard, error)
 func (*Dashboards) GetDashboardsPaginatedAll(ctx context.Context, opts *GetDashboardsPaginatedParams) iter.Seq2[Dashboard, error]
 func (*Dashboards) RemoveGadget(ctx context.Context, dashboardID int64, gadgetID int64) error
-func (*Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID string, itemID string, propertyKey string, req any) (*any, error)
+func (*Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID string, itemID string, propertyKey string, req any) (any, error)
 func (*Dashboards) UpdateDashboard(ctx context.Context, id string, req DashboardDetails, opts *UpdateDashboardParams) (*Dashboard, error)
 func (*Dashboards) UpdateGadget(ctx context.Context, dashboardID int64, gadgetID int64, req DashboardGadgetUpdateRequest) error
 func (*DefaultLevelValue) UnmarshalJSON(data []byte) error
@@ -1081,7 +1081,7 @@ func (*Filters) GetFiltersPaginated(ctx context.Context, opts *GetFiltersPaginat
 func (*Filters) GetFiltersPaginatedAll(ctx context.Context, opts *GetFiltersPaginatedParams) iter.Seq2[FilterDetails, error]
 func (*Filters) GetMyFilters(ctx context.Context, opts *GetMyFiltersParams) ([]Filter, error)
 func (*Filters) ResetColumns(ctx context.Context, id int64) error
-func (*Filters) SetColumns(ctx context.Context, id int64, req ColumnRequestBody) (*any, error)
+func (*Filters) SetColumns(ctx context.Context, id int64, req ColumnRequestBody) (any, error)
 func (*Filters) SetFavouriteForFilter(ctx context.Context, id int64, opts *SetFavouriteForFilterParams) (*Filter, error)
 func (*Filters) UpdateFilter(ctx context.Context, id int64, req FilterInput, opts *UpdateFilterParams) (*Filter, error)
 func (*FindAssignableUsersParams) ApplyDefaults()
@@ -1195,7 +1195,7 @@ func (*IssueBulkOperations) SubmitBulkWatch(ctx context.Context, req IssueBulkWa
 func (*IssueCommentProperties) DeleteCommentProperty(ctx context.Context, commentID string, propertyKey string) error
 func (*IssueCommentProperties) GetCommentProperty(ctx context.Context, commentID string, propertyKey string) (*EntityProperty, error)
 func (*IssueCommentProperties) GetCommentPropertyKeys(ctx context.Context, commentID string) (*PropertyKeys, error)
-func (*IssueCommentProperties) SetCommentProperty(ctx context.Context, commentID string, propertyKey string, req any) (*any, error)
+func (*IssueCommentProperties) SetCommentProperty(ctx context.Context, commentID string, propertyKey string, req any) (any, error)
 func (*IssueComments) AddComment(ctx context.Context, issueIDOrKey string, req CommentInput, opts *AddCommentParams) (*Comment, error)
 func (*IssueComments) DeleteComment(ctx context.Context, issueIDOrKey string, id string) error
 func (*IssueComments) GetComment(ctx context.Context, issueIDOrKey string, id string, opts *GetCommentParams) (*Comment, error)
@@ -1209,7 +1209,7 @@ func (*IssueCustomFieldConfigurationApps) GetCustomFieldConfiguration(ctx contex
 func (*IssueCustomFieldConfigurationApps) GetCustomFieldConfigurationAll(ctx context.Context, fieldIDOrKey string, opts *GetCustomFieldConfigurationParams) iter.Seq2[ContextualConfiguration, error]
 func (*IssueCustomFieldConfigurationApps) GetCustomFieldsConfigurations(ctx context.Context, req ConfigurationsListParameters, opts *GetCustomFieldsConfigurationsParams) (*PageBeanBulkContextualConfiguration, error)
 func (*IssueCustomFieldConfigurationApps) GetCustomFieldsConfigurationsAll(ctx context.Context, req ConfigurationsListParameters, opts *GetCustomFieldsConfigurationsParams) iter.Seq2[BulkContextualConfiguration, error]
-func (*IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx context.Context, fieldIDOrKey string, req CustomFieldConfigurations) (*any, error)
+func (*IssueCustomFieldConfigurationApps) UpdateCustomFieldConfiguration(ctx context.Context, fieldIDOrKey string, req CustomFieldConfigurations) (any, error)
 func (*IssueCustomFieldContexts) AddIssueTypesToContext(ctx context.Context, fieldID string, contextID int64, req IssueTypeIds) error
 func (*IssueCustomFieldContexts) AssignProjectsToCustomFieldContext(ctx context.Context, fieldID string, contextID int64, req ProjectIds) error
 func (*IssueCustomFieldContexts) CreateCustomFieldContext(ctx context.Context, fieldID string, req CreateCustomFieldContextInput) (*CreateCustomFieldContext, error)
@@ -1258,8 +1258,8 @@ func (*IssueFields) GetProjectFields(ctx context.Context, opts *GetProjectFields
 func (*IssueFields) GetProjectFieldsAll(ctx context.Context, opts *GetProjectFieldsParams) iter.Seq2[ProjectFieldBean, error]
 func (*IssueFields) GetTrashedFieldsPaginated(ctx context.Context, opts *GetTrashedFieldsPaginatedParams) (*PageBeanField, error)
 func (*IssueFields) GetTrashedFieldsPaginatedAll(ctx context.Context, opts *GetTrashedFieldsPaginatedParams) iter.Seq2[Field, error]
-func (*IssueFields) RestoreCustomField(ctx context.Context, id string) (*any, error)
-func (*IssueFields) TrashCustomField(ctx context.Context, id string) (*any, error)
+func (*IssueFields) RestoreCustomField(ctx context.Context, id string) (any, error)
+func (*IssueFields) TrashCustomField(ctx context.Context, id string) (any, error)
 func (*IssueFields) UpdateCustomField(ctx context.Context, fieldID string, req UpdateCustomFieldDetails) error
 func (*IssueLinkTypes) CreateIssueLinkType(ctx context.Context, req IssueLinkTypeInput) (*IssueLinkType, error)
 func (*IssueLinkTypes) DeleteIssueLinkType(ctx context.Context, issueLinkTypeID string) error
@@ -1268,7 +1268,7 @@ func (*IssueLinkTypes) GetIssueLinkTypes(ctx context.Context) (*IssueLinkTypesVa
 func (*IssueLinkTypes) UpdateIssueLinkType(ctx context.Context, issueLinkTypeID string, req IssueLinkTypeInput) (*IssueLinkType, error)
 func (*IssueLinks) DeleteIssueLink(ctx context.Context, linkID string) error
 func (*IssueLinks) GetIssueLink(ctx context.Context, linkID string) (*IssueLink, error)
-func (*IssueLinks) LinkIssues(ctx context.Context, req LinkIssueRequestJSONBean) (*any, error)
+func (*IssueLinks) LinkIssues(ctx context.Context, req LinkIssueRequestJSONBean) (any, error)
 func (*IssueNavigatorSettings) GetIssueNavigatorDefaultColumns(ctx context.Context) ([]ColumnItem, error)
 func (*IssueNavigatorSettings) SetIssueNavigatorDefaultColumns(ctx context.Context, body io.Reader, contentType string) error
 func (*IssueNotificationSchemes) AddNotifications(ctx context.Context, id string, req AddNotificationsDetails) error
@@ -1293,7 +1293,7 @@ func (*IssueProperties) BulkSetIssuesPropertiesList(ctx context.Context, req Iss
 func (*IssueProperties) DeleteIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string) error
 func (*IssueProperties) GetIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string) (*EntityProperty, error)
 func (*IssueProperties) GetIssuePropertyKeys(ctx context.Context, issueIDOrKey string) (*PropertyKeys, error)
-func (*IssueProperties) SetIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string, req any) (*any, error)
+func (*IssueProperties) SetIssueProperty(ctx context.Context, issueIDOrKey string, propertyKey string, req any) (any, error)
 func (*IssueRedaction) GetRedactionStatus(ctx context.Context, jobID string) (*RedactionJobStatusResponse, error)
 func (*IssueRedaction) Redact(ctx context.Context, req BulkRedactionRequest) (*string, error)
 func (*IssueRemoteLinks) CreateOrUpdateRemoteIssueLink(ctx context.Context, issueIDOrKey string, req RemoteIssueLinkRequest) (*RemoteIssueLinkIdentifies, error)
@@ -1346,7 +1346,7 @@ func (*IssueTransitionInput) UnmarshalJSON(data []byte) error
 func (*IssueTypeProperties) DeleteIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string) error
 func (*IssueTypeProperties) GetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string) (*EntityProperty, error)
 func (*IssueTypeProperties) GetIssueTypePropertyKeys(ctx context.Context, issueTypeID string) (*PropertyKeys, error)
-func (*IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string, req any) (*any, error)
+func (*IssueTypeProperties) SetIssueTypeProperty(ctx context.Context, issueTypeID string, propertyKey string, req any) (any, error)
 func (*IssueTypeSchemes) AddIssueTypesToIssueTypeScheme(ctx context.Context, issueTypeSchemeID int64, req IssueTypeIds) error
 func (*IssueTypeSchemes) AssignIssueTypeSchemeToProject(ctx context.Context, req IssueTypeSchemeProjectAssociation) error
 func (*IssueTypeSchemes) CreateIssueTypeScheme(ctx context.Context, req IssueTypeSchemeDetails) (*IssueTypeSchemeID, error)
@@ -1394,7 +1394,7 @@ func (*IssueWatchers) RemoveWatcher(ctx context.Context, issueIDOrKey string, op
 func (*IssueWorklogProperties) DeleteWorklogProperty(ctx context.Context, issueIDOrKey string, worklogID string, propertyKey string) error
 func (*IssueWorklogProperties) GetWorklogProperty(ctx context.Context, issueIDOrKey string, worklogID string, propertyKey string) (*EntityProperty, error)
 func (*IssueWorklogProperties) GetWorklogPropertyKeys(ctx context.Context, issueIDOrKey string, worklogID string) (*PropertyKeys, error)
-func (*IssueWorklogProperties) SetWorklogProperty(ctx context.Context, issueIDOrKey string, worklogID string, propertyKey string, req any) (*any, error)
+func (*IssueWorklogProperties) SetWorklogProperty(ctx context.Context, issueIDOrKey string, worklogID string, propertyKey string, req any) (any, error)
 func (*IssueWorklogs) AddWorklog(ctx context.Context, issueIDOrKey string, req WorklogInput, opts *AddWorklogParams) (*Worklog, error)
 func (*IssueWorklogs) BulkDeleteWorklogs(ctx context.Context, issueIDOrKey string, req WorklogIdsRequestBean, opts *BulkDeleteWorklogsParams) error
 func (*IssueWorklogs) BulkMoveWorklogs(ctx context.Context, issueIDOrKey string, req WorklogsMoveRequestBean, opts *BulkMoveWorklogsParams) error
@@ -1414,7 +1414,7 @@ func (*Issues) CreateIssue(ctx context.Context, req IssueUpdateDetails, opts *Cr
 func (*Issues) CreateIssues(ctx context.Context, req IssuesUpdateBean) (*CreatedIssues, error)
 func (*Issues) DeleteIssue(ctx context.Context, issueIDOrKey string, opts *DeleteIssueParams) error
 func (*Issues) DoTransition(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails) error
-func (*Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (*any, error)
+func (*Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (any, error)
 func (*Issues) ExportArchivedIssues(ctx context.Context, req ArchivedIssuesFilterRequest) (*ExportArchivedIssuesTaskProgressResponse, error)
 func (*Issues) GetBulkChangelogs(ctx context.Context, req BulkChangelogRequestBean) (*BulkChangelogResponseBean, error)
 func (*Issues) GetBulkChangelogsAll(ctx context.Context, req BulkChangelogRequestBean) iter.Seq2[IssueChangeLog, error]
@@ -1527,8 +1527,8 @@ func (*ProjectCategories) GetAllProjectCategories(ctx context.Context) ([]Projec
 func (*ProjectCategories) GetProjectCategoryByID(ctx context.Context, id int64) (*ProjectCategory, error)
 func (*ProjectCategories) RemoveProjectCategory(ctx context.Context, id int64) error
 func (*ProjectCategories) UpdateProjectCategory(ctx context.Context, id int64, req ProjectCategoryInput) (*UpdatedProjectCategory, error)
-func (*ProjectClassificationLevels) GetDefaultProjectClassification(ctx context.Context, projectIDOrKey string) (*any, error)
-func (*ProjectClassificationLevels) GetProjectClassificationConfig(ctx context.Context, projectIDOrKey string) (*any, error)
+func (*ProjectClassificationLevels) GetDefaultProjectClassification(ctx context.Context, projectIDOrKey string) (any, error)
+func (*ProjectClassificationLevels) GetProjectClassificationConfig(ctx context.Context, projectIDOrKey string) (any, error)
 func (*ProjectClassificationLevels) RemoveDefaultProjectClassification(ctx context.Context, projectIDOrKey string) error
 func (*ProjectClassificationLevels) UpdateDefaultProjectClassification(ctx context.Context, projectIDOrKey string, req UpdateDefaultProjectClassificationBean) error
 func (*ProjectComponents) CreateComponent(ctx context.Context, req ProjectComponentInput) (*ProjectComponent, error)
@@ -1555,7 +1555,7 @@ func (*ProjectPermissionSchemes) GetSecurityLevelsForProject(ctx context.Context
 func (*ProjectProperties) DeleteProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string) error
 func (*ProjectProperties) GetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string) (*EntityProperty, error)
 func (*ProjectProperties) GetProjectPropertyKeys(ctx context.Context, projectIDOrKey string) (*PropertyKeys, error)
-func (*ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string, req any) (*any, error)
+func (*ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string, req any) (any, error)
 func (*ProjectRoleActors) AddActorUsers(ctx context.Context, projectIDOrKey string, id int64, req ActorsMap) (*ProjectRole, error)
 func (*ProjectRoleActors) AddProjectRoleActorsToRole(ctx context.Context, id int64, req ActorInputBean) (*ProjectRole, error)
 func (*ProjectRoleActors) DeleteActor(ctx context.Context, projectIDOrKey string, id int64, opts *DeleteActorParams) error
@@ -1572,9 +1572,9 @@ func (*ProjectRoles) GetProjectRoleDetails(ctx context.Context, projectIDOrKey s
 func (*ProjectRoles) GetProjectRoles(ctx context.Context, projectIDOrKey string) (*map[string]string, error)
 func (*ProjectRoles) PartialUpdateProjectRole(ctx context.Context, id int64, req CreateUpdateRoleRequestBean) (*ProjectRole, error)
 func (*ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, req ProjectCustomTemplateCreateRequestDto) (*AsyncTask, error)
-func (*ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) (*any, error)
+func (*ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) (any, error)
 func (*ProjectTemplates) LiveTemplate(ctx context.Context, opts *LiveTemplateParams) (*ProjectTemplateModel, error)
-func (*ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) (*any, error)
+func (*ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) (any, error)
 func (*ProjectTemplates) SaveTemplate(ctx context.Context, req SaveTemplateRequest) (*SaveTemplateResponse, error)
 func (*ProjectTypes) GetAccessibleProjectTypeByKey(ctx context.Context, projectTypeKey ProjectTypesProjectTypeKey) (*ProjectType, error)
 func (*ProjectTypes) GetAllAccessibleProjectTypes(ctx context.Context) ([]ProjectType, error)
@@ -1626,10 +1626,10 @@ func (*ScreenTabFields) RemoveScreenTabField(ctx context.Context, screenID int64
 func (*ScreenTabs) AddScreenTab(ctx context.Context, screenID int64, req ScreenableTabInput) (*ScreenableTab, error)
 func (*ScreenTabs) DeleteScreenTab(ctx context.Context, screenID int64, tabID int64) error
 func (*ScreenTabs) GetAllScreenTabs(ctx context.Context, screenID int64, opts *GetAllScreenTabsParams) ([]ScreenableTab, error)
-func (*ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (*json.RawMessage, error)
+func (*ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (json.RawMessage, error)
 func (*ScreenTabs) MoveScreenTab(ctx context.Context, screenID int64, tabID int64, pos int32) error
 func (*ScreenTabs) RenameScreenTab(ctx context.Context, screenID int64, tabID int64, req ScreenableTabInput) (*ScreenableTab, error)
-func (*Screens) AddFieldToDefaultScreen(ctx context.Context, fieldID string) (*any, error)
+func (*Screens) AddFieldToDefaultScreen(ctx context.Context, fieldID string) (any, error)
 func (*Screens) CreateScreen(ctx context.Context, req ScreenDetails) (*Screen, error)
 func (*Screens) DeleteScreen(ctx context.Context, screenID int64) error
 func (*Screens) GetAvailableScreenFields(ctx context.Context, screenID int64) ([]ScreenableField, error)
@@ -1675,7 +1675,7 @@ func (*StatusMigration) UnmarshalJSON(data []byte) error
 func (*StatusUpdate) UnmarshalJSON(data []byte) error
 func (*StatusValue) UnmarshalJSON(data []byte) error
 func (*StoreAvatarParams) ApplyDefaults()
-func (*Tasks) CancelTask(ctx context.Context, taskID string) (*any, error)
+func (*Tasks) CancelTask(ctx context.Context, taskID string) (any, error)
 func (*Tasks) GetTask(ctx context.Context, taskID string) (*TaskProgressBeanObject, error)
 func (*TeamsInPlan) AddAtlassianTeam(ctx context.Context, planID int64, req AddAtlassianTeamRequest) error
 func (*TeamsInPlan) CreatePlanOnlyTeam(ctx context.Context, planID int64, req CreatePlanOnlyTeamRequest) (*int64, error)
@@ -1712,7 +1712,7 @@ func (*UserPermission) UnmarshalJSON(data []byte) error
 func (*UserProperties) DeleteUserProperty(ctx context.Context, propertyKey string, opts *DeleteUserPropertyParams) error
 func (*UserProperties) GetUserProperty(ctx context.Context, propertyKey string, opts *GetUserPropertyParams) (*EntityProperty, error)
 func (*UserProperties) GetUserPropertyKeys(ctx context.Context, opts *GetUserPropertyKeysParams) (*PropertyKeys, error)
-func (*UserProperties) SetUserProperty(ctx context.Context, propertyKey string, req any, opts *SetUserPropertyParams) (*any, error)
+func (*UserProperties) SetUserProperty(ctx context.Context, propertyKey string, req any, opts *SetUserPropertyParams) (any, error)
 func (*UserSearch) FindAssignableUsers(ctx context.Context, opts *FindAssignableUsersParams) ([]User, error)
 func (*UserSearch) FindBulkAssignableUsers(ctx context.Context, opts *FindBulkAssignableUsersParams) ([]User, error)
 func (*UserSearch) FindUserKeysByQuery(ctx context.Context, opts *FindUserKeysByQueryParams) (*PageBeanUserKey, error)
@@ -1735,7 +1735,7 @@ func (*Users) GetUserEmailBulk(ctx context.Context, opts *GetUserEmailBulkParams
 func (*Users) GetUserGroups(ctx context.Context, opts *GetUserGroupsParams) ([]GroupName, error)
 func (*Users) RemoveUser(ctx context.Context, opts *RemoveUserParams) error
 func (*Users) ResetUserColumns(ctx context.Context, opts *ResetUserColumnsParams) error
-func (*Users) SetUserColumns(ctx context.Context, body io.Reader, contentType string, opts *SetUserColumnsParams) (*any, error)
+func (*Users) SetUserColumns(ctx context.Context, body io.Reader, contentType string, opts *SetUserColumnsParams) (any, error)
 func (*VersionApprover) UnmarshalJSON(data []byte) error
 func (*VersionApproverInput) UnmarshalJSON(data []byte) error
 func (*VersionIssuesStatus) UnmarshalJSON(data []byte) error
@@ -1785,7 +1785,7 @@ func (*WorkflowSchemes) ReadWorkflowSchemes(ctx context.Context, req WorkflowSch
 func (*WorkflowSchemes) SetWorkflowSchemeIssueType(ctx context.Context, id int64, issueType string, req IssueTypeWorkflowMapping) (*WorkflowScheme, error)
 func (*WorkflowSchemes) SwitchWorkflowSchemeForProject(ctx context.Context, req WorkflowSchemeProjectSwitchBean) (*AsyncTask, error)
 func (*WorkflowSchemes) UpdateDefaultWorkflow(ctx context.Context, id int64, req DefaultWorkflow) (*WorkflowScheme, error)
-func (*WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (*any, error)
+func (*WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (any, error)
 func (*WorkflowSchemes) UpdateWorkflowMapping(ctx context.Context, id int64, req IssueTypesWorkflowMapping, opts *UpdateWorkflowMappingParams) (*WorkflowScheme, error)
 func (*WorkflowSchemes) UpdateWorkflowScheme(ctx context.Context, id int64, req WorkflowSchemeInput) (*WorkflowScheme, error)
 func (*WorkflowStatusCategories) GetStatusCategories(ctx context.Context) ([]StatusCategory, error)

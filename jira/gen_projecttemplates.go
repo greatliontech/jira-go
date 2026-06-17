@@ -56,7 +56,7 @@ func (s *ProjectTemplates) CreateProjectWithCustomTemplate(ctx context.Context, 
 // ***Note: Custom Templates are only supported for Jira Enterprise edition.***
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) (*any, error) {
+func (s *ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateRequest) (any, error) {
 	if req.TemplateDescription != "" && len(req.TemplateDescription) > 150 {
 		return nil, errors.New("jira: EditTemplateRequest.templateDescription must be at most 150 characters")
 	}
@@ -67,7 +67,7 @@ func (s *ProjectTemplates) EditTemplate(ctx context.Context, req EditTemplateReq
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/project-template/edit-template", req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // LiveTemplate gets a custom project template
@@ -100,7 +100,7 @@ func (s *ProjectTemplates) LiveTemplate(ctx context.Context, opts *LiveTemplateP
 // ***Note: Custom Templates are only supported for Jira Enterprise edition.***
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) (*any, error) {
+func (s *ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTemplateParams) (any, error) {
 	if opts == nil {
 		return nil, errors.New("jira: RemoveTemplateParams is required")
 	}
@@ -115,7 +115,7 @@ func (s *ProjectTemplates) RemoveTemplate(ctx context.Context, opts *RemoveTempl
 	if err := s.t.Do(ctx, http.MethodDelete, path, nil, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // SaveTemplate save a custom project template

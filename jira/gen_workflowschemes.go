@@ -143,7 +143,7 @@ func (s *WorkflowSchemes) ReadWorkflowSchemes(ctx context.Context, req WorkflowS
 //   - *Administer projects* project permission to update project-scoped workflow schemes.
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (*any, error) {
+func (s *WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (any, error) {
 	if req.Description == "" {
 		return nil, errors.New("jira: WorkflowSchemeUpdateRequest.description is required")
 	}
@@ -157,7 +157,7 @@ func (s *WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeU
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/workflowscheme/update", req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetRequiredWorkflowSchemeMappings get required status mappings for workflow scheme update
@@ -474,9 +474,6 @@ func (s *WorkflowSchemes) GetProjectUsagesForWorkflowSchemeAll(ctx context.Conte
 				}
 			}
 			if len(resp.Projects.Values) == 0 {
-				return
-			}
-			if resp.Projects == nil {
 				return
 			}
 			if resp.Projects.NextPageToken == "" {

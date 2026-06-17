@@ -353,7 +353,7 @@ func (s *Dashboards) GetDashboardItemProperty(ctx context.Context, dashboardID s
 // **[Permissions](#permissions) required:** The user must have edit permisson of the dashboard.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID string, itemID string, propertyKey string, req any) (*any, error) {
+func (s *Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID string, itemID string, propertyKey string, req any) (any, error) {
 	if dashboardID == "" {
 		return nil, errors.New("jira: dashboardId is required")
 	}
@@ -367,7 +367,7 @@ func (s *Dashboards) SetDashboardItemProperty(ctx context.Context, dashboardID s
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/dashboard/"+url.PathEscape(dashboardID)+"/items/"+url.PathEscape(itemID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // DeleteDashboardItemProperty delete dashboard item property

@@ -31,7 +31,7 @@ type ProjectClassificationLevels struct {
 //   - *Administer jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context.Context, projectIDOrKey string) (*any, error) {
+func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context.Context, projectIDOrKey string) (any, error) {
 	if projectIDOrKey == "" {
 		return nil, errors.New("jira: projectIdOrKey is required")
 	}
@@ -39,7 +39,7 @@ func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context
 	if err := s.t.Do(ctx, http.MethodGet, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/classification-config", nil, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetDefaultProjectClassification get the default data classification level of a project
@@ -55,7 +55,7 @@ func (s *ProjectClassificationLevels) GetProjectClassificationConfig(ctx context
 //   - *Administer jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: read:jira-work
-func (s *ProjectClassificationLevels) GetDefaultProjectClassification(ctx context.Context, projectIDOrKey string) (*any, error) {
+func (s *ProjectClassificationLevels) GetDefaultProjectClassification(ctx context.Context, projectIDOrKey string) (any, error) {
 	if projectIDOrKey == "" {
 		return nil, errors.New("jira: projectIdOrKey is required")
 	}
@@ -63,7 +63,7 @@ func (s *ProjectClassificationLevels) GetDefaultProjectClassification(ctx contex
 	if err := s.t.Do(ctx, http.MethodGet, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/classification-level/default", nil, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // UpdateDefaultProjectClassification update the default data classification level of a project

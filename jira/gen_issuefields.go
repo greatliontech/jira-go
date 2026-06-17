@@ -296,7 +296,7 @@ func (s *IssueFields) DeleteCustomField(ctx context.Context, id string) (*AsyncT
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueFields) RestoreCustomField(ctx context.Context, id string) (*any, error) {
+func (s *IssueFields) RestoreCustomField(ctx context.Context, id string) (any, error) {
 	if id == "" {
 		return nil, errors.New("jira: id is required")
 	}
@@ -304,7 +304,7 @@ func (s *IssueFields) RestoreCustomField(ctx context.Context, id string) (*any, 
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/field/"+url.PathEscape(id)+"/restore", nil, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // TrashCustomField move custom field to trash
@@ -314,7 +314,7 @@ func (s *IssueFields) RestoreCustomField(ctx context.Context, id string) (*any, 
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-configuration
-func (s *IssueFields) TrashCustomField(ctx context.Context, id string) (*any, error) {
+func (s *IssueFields) TrashCustomField(ctx context.Context, id string) (any, error) {
 	if id == "" {
 		return nil, errors.New("jira: id is required")
 	}
@@ -322,7 +322,7 @@ func (s *IssueFields) TrashCustomField(ctx context.Context, id string) (*any, er
 	if err := s.t.Do(ctx, http.MethodPost, "rest/api/3/field/"+url.PathEscape(id)+"/trash", nil, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetProjectFields get fields for projects

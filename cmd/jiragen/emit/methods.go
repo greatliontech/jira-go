@@ -74,7 +74,7 @@ func methodReturnList(m *ir.Method) string {
 		return "error"
 	}
 	expr := m.Returns.GoExpr()
-	if !m.Returns.IsSlice() && !isInterfaceReturn(m) && !isRawBytesReturn(m) {
+	if !m.Returns.IsSlice() && !isInterfaceReturn(m) && !isRawBytesReturn(m) && !returnsByValue(m.Returns) {
 		expr = "*" + expr
 	}
 	return "(" + expr + ", error)"
@@ -86,6 +86,17 @@ func isInterfaceReturn(m *ir.Method) bool {
 
 func isRawBytesReturn(m *ir.Method) bool {
 	return m.HTTPCall.RespKind == ir.RespRawBytes
+}
+
+// returnsByValue reports whether a schemaless return type is already a
+// reference type (json.RawMessage is a []byte, any is an interface) and so is
+// returned by value, not pointer-wrapped — *json.RawMessage / *any are warts.
+func returnsByValue(t *ir.Type) bool {
+	switch t.GoExpr() {
+	case "json.RawMessage", "any":
+		return true
+	}
+	return false
 }
 
 // zeroForReturn returns the leading zero-value(s) (with trailing comma) for
@@ -220,7 +231,7 @@ func writeJSONHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
 	default: // RespJSONValue
 		w.printf("\tvar out %s\n", m.HTTPCall.RespType.GoExpr())
 		w.printf("\tif err := s.t.Do(ctx, %s, %s, %s, &out); err != nil {\n\t\treturn nil, err\n\t}\n", verb, pathExpr, bodyArg)
-		w.write("\treturn &out, nil\n")
+		w.printf("\treturn %sout, nil\n", returnAmp(m.Returns))
 	}
 }
 
@@ -283,8 +294,16 @@ func writeRawHTTPCall(w *fileWriter, m *ir.Method, pathExpr string) {
 	default: // RespJSONValue
 		w.printf("\tvar out %s\n", m.HTTPCall.RespType.GoExpr())
 		w.printf("\tif len(%s) > 0 {\n\t\tif err := json.Unmarshal(%s, &out); err != nil {\n\t\t\treturn %serr\n\t\t}\n\t}\n", respLocal, respLocal, zeroForReturn(m))
-		w.write("\treturn &out, nil\n")
+		w.printf("\treturn %sout, nil\n", returnAmp(m.Returns))
 	}
+}
+
+// returnAmp is "&" for a pointer-wrapped return and "" for a by-value one.
+func returnAmp(t *ir.Type) string {
+	if returnsByValue(t) {
+		return ""
+	}
+	return "&"
 }
 
 // writeStreamHTTPCall handles a binary (io.ReadCloser) response via DoStream.
@@ -453,8 +472,9 @@ func writePaginationMethod(w *fileWriter, m *ir.Method) {
 	w.printf("\t\t\tif err != nil {\n\t\t\t\tvar zero %s\n\t\t\t\tyield(zero, err)\n\t\t\t\treturn\n\t\t\t}\n", item)
 
 	items := "resp." + p.ItemsField
-	if parent := dottedParent("resp.", p.ItemsField); parent != "" {
-		w.printf("\t\t\tif %s == nil {\n\t\t\t\treturn\n\t\t\t}\n", parent)
+	itemsParent := dottedParent("resp.", p.ItemsField)
+	if itemsParent != "" {
+		w.printf("\t\t\tif %s == nil {\n\t\t\t\treturn\n\t\t\t}\n", itemsParent)
 	}
 	w.printf("\t\t\tfor _, it := range %s {\n\t\t\t\tif !yield(it, nil) {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n", items)
 	w.printf("\t\t\tif len(%s) == 0 {\n\t\t\t\treturn\n\t\t\t}\n", items)
@@ -482,7 +502,9 @@ func writePaginationMethod(w *fileWriter, m *ir.Method) {
 		}
 	case ir.PaginationToken:
 		token := "resp." + p.NextTokenField
-		if parent := dottedParent("resp.", p.NextTokenField); parent != "" {
+		// Guard the token's envelope parent unless the items guard above
+		// already covered the same one.
+		if parent := dottedParent("resp.", p.NextTokenField); parent != "" && parent != itemsParent {
 			w.printf("\t\t\tif %s == nil {\n\t\t\t\treturn\n\t\t\t}\n", parent)
 		}
 		w.printf("\t\t\tif %s == \"\" {\n\t\t\t\treturn\n\t\t\t}\n", token)

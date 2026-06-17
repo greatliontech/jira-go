@@ -84,7 +84,7 @@ func (s *IssueCommentProperties) GetCommentProperty(ctx context.Context, comment
 //   - *Edit Own Comments* [project permission](https://confluence.atlassian.com/x/yodKLg) to create or update the value of a property on a comment created by the user.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *IssueCommentProperties) SetCommentProperty(ctx context.Context, commentID string, propertyKey string, req any) (*any, error) {
+func (s *IssueCommentProperties) SetCommentProperty(ctx context.Context, commentID string, propertyKey string, req any) (any, error) {
 	if commentID == "" {
 		return nil, errors.New("jira: commentId is required")
 	}
@@ -95,7 +95,7 @@ func (s *IssueCommentProperties) SetCommentProperty(ctx context.Context, comment
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/comment/"+url.PathEscape(commentID)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // DeleteCommentProperty delete comment property

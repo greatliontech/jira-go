@@ -26,7 +26,7 @@ type ScreenTabs struct {
 //   - *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-project
-func (s *ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (*json.RawMessage, error) {
+func (s *ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (json.RawMessage, error) {
 	path := "rest/api/3/screens/tabs"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
@@ -35,7 +35,7 @@ func (s *ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenT
 	if err := s.t.Do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // GetAllScreenTabs get all screen tabs

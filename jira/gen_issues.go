@@ -425,7 +425,7 @@ func (s *Issues) GetIssue(ctx context.Context, issueIDOrKey string, opts *GetIss
 //   - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission to view the issue.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (*any, error) {
+func (s *Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUpdateDetails, opts *EditIssueParams) (any, error) {
 	if issueIDOrKey == "" {
 		return nil, errors.New("jira: issueIdOrKey is required")
 	}
@@ -437,7 +437,7 @@ func (s *Issues) EditIssue(ctx context.Context, issueIDOrKey string, req IssueUp
 	if err := s.t.Do(ctx, http.MethodPut, path, req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // DeleteIssue delete issue

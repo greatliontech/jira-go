@@ -87,7 +87,6 @@ func (v AddGroupBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -145,7 +144,6 @@ func (v AddNotificationsDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -280,7 +278,6 @@ func (v Application) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -490,7 +487,6 @@ func (v ArchivedIssuesFilterRequest) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -653,7 +649,6 @@ func (v Attachment) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -1142,7 +1137,6 @@ func (v Avatar) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -1909,7 +1903,6 @@ func (v Comment) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -1997,7 +1990,6 @@ func (v ComponentJSONBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -2576,7 +2568,6 @@ func (v CreateIssueSecuritySchemeDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -2663,7 +2654,6 @@ func (v CreateNotificationSchemeDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -2855,7 +2845,6 @@ func (v CreatePriorityDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -3078,7 +3067,6 @@ func (v CreateResolutionDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -4852,7 +4840,6 @@ func (v DefaultLevelValue) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -5136,7 +5123,6 @@ func (v ExpandPrioritySchemePage) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -6876,7 +6862,6 @@ func (v HistoryMetadata) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -6957,7 +6942,6 @@ func (v HistoryMetadataParticipant) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -7028,7 +7012,6 @@ func (v Icon) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -7480,7 +7463,6 @@ func (v IssueFieldOptionCreateBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -7763,7 +7745,6 @@ func (v IssueSecuritySchemeToProjectMapping) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -7867,7 +7848,6 @@ func (v IssueTransition) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -8513,7 +8493,6 @@ func (v IssueUpdateDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -8611,7 +8590,6 @@ func (v IssuesUpdateBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10395,7 +10373,6 @@ func (v NewUserDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10476,7 +10453,6 @@ func (v Notification) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10569,7 +10545,6 @@ func (v NotificationRecipients) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10688,7 +10663,6 @@ func (v NotificationSchemeEventDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10762,7 +10736,6 @@ func (v NotificationSchemeEventTypeID) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10820,7 +10793,6 @@ func (v NotificationSchemeID) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10883,7 +10855,6 @@ func (v NotificationSchemeNotificationDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -10998,7 +10969,6 @@ func (v Operations) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -13526,7 +13496,6 @@ func (v PageOfComments) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -13604,7 +13573,6 @@ func (v PageOfCreateMetaIssueTypeWithField) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -13685,7 +13653,6 @@ func (v PageOfCreateMetaIssueTypes) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -13818,7 +13785,6 @@ func (v PageOfWorklogs) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -14017,7 +13983,6 @@ func (v PermissionGrant) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -14181,7 +14146,6 @@ func (v PermissionScheme) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -14337,7 +14301,6 @@ func (v Priority) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -14403,7 +14366,6 @@ func (v PriorityID) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -14516,7 +14478,6 @@ func (v PrioritySchemeWithPaginatedPrioritiesAndProjects) MarshalJSON() ([]byte,
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -15781,7 +15742,6 @@ func (v RemoteIssueLinkRequest) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -15852,7 +15812,6 @@ func (v RemoteObject) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -16015,7 +15974,6 @@ func (v ResolutionID) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -16108,7 +16066,6 @@ func (v RestrictedPermission) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -16363,7 +16320,6 @@ func (v Scope) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -16879,7 +16835,6 @@ func (v SecurityLevelMember) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17004,7 +16959,6 @@ func (v SecuritySchemeID) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17144,7 +17098,6 @@ func (v SecuritySchemeWithProjects) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17304,7 +17257,6 @@ func (v SetDefaultLevelsRequest) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17614,7 +17566,6 @@ func (v StatusValue) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17693,7 +17644,6 @@ func (v StatusCategory) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17815,7 +17765,6 @@ func (v StatusDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17886,7 +17835,6 @@ func (v StatusLayoutUpdate) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -17963,7 +17911,6 @@ func (v StatusMappingDto) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -18045,7 +17992,6 @@ func (v StatusMigration) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -18224,7 +18170,6 @@ func (v StatusUpdate) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -18997,7 +18942,6 @@ func (v TransitionUpdateDto) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19177,7 +19121,6 @@ func (v UnrestrictedUserEmail) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19406,7 +19349,6 @@ func (v UpdateIssueSecurityLevelDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19482,7 +19424,6 @@ func (v UpdateNotificationSchemeDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19542,7 +19483,6 @@ func (v UpdatePrioritiesInSchemeRequestBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19647,7 +19587,6 @@ func (v UpdatePriorityDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19739,7 +19678,6 @@ func (v UpdatePrioritySchemeResponseBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19849,7 +19787,6 @@ func (v UpdateProjectsInSchemeRequestBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -19913,7 +19850,6 @@ func (v UpdateResolutionDetails) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -20047,7 +19983,6 @@ func (v UpdateUserToGroupBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -20428,7 +20363,6 @@ func (v UserPermission) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -20660,7 +20594,6 @@ func (v VersionApprover) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -20764,7 +20697,6 @@ func (v VersionIssuesStatus) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -20913,7 +20845,6 @@ func (v Visibility) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -21955,7 +21886,6 @@ func (v WorkflowSchemeProjectSwitchBean) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -22078,7 +22008,6 @@ func (v WorkflowSchemeUpdateRequest) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -22322,7 +22251,6 @@ func (v WorkflowStatusUpdate) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -22413,7 +22341,6 @@ func (v WorkflowTransitionProperty) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -22615,7 +22542,6 @@ func (v WorkflowUpdate) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -22836,7 +22762,6 @@ func (v Worklog) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32387,7 +32312,6 @@ func (v AvatarInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32449,7 +32373,6 @@ func (v CommentInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32609,7 +32532,6 @@ func (v IssueTransitionInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32686,7 +32608,6 @@ func (v PermissionGrantInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32764,7 +32685,6 @@ func (v PermissionSchemeInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32898,7 +32818,6 @@ func (v ScopeInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -32974,7 +32893,6 @@ func (v StatusCategoryInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -33026,7 +32944,6 @@ func (v StatusDetailsInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -33183,7 +33100,6 @@ func (v VersionApproverInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -33235,7 +33151,6 @@ func (v VersionIssuesStatusInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {
@@ -33335,7 +33250,6 @@ func (v WorklogInput) MarshalJSON() ([]byte, error) {
 	if err := json.Unmarshal(base, &out); err != nil {
 		return nil, err
 	}
-	delete(out, "-")
 	for k, val := range v.Extra {
 		raw, err := json.Marshal(val)
 		if err != nil {

@@ -82,7 +82,7 @@ func (s *UserProperties) GetUserProperty(ctx context.Context, propertyKey string
 //   - Access to Jira, to set a property on the calling user's record.
 //
 // Required OAuth2 scopes: write:jira-work
-func (s *UserProperties) SetUserProperty(ctx context.Context, propertyKey string, req any, opts *SetUserPropertyParams) (*any, error) {
+func (s *UserProperties) SetUserProperty(ctx context.Context, propertyKey string, req any, opts *SetUserPropertyParams) (any, error) {
 	if propertyKey == "" {
 		return nil, errors.New("jira: propertyKey is required")
 	}
@@ -94,7 +94,7 @@ func (s *UserProperties) SetUserProperty(ctx context.Context, propertyKey string
 	if err := s.t.Do(ctx, http.MethodPut, path, req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // DeleteUserProperty delete user property

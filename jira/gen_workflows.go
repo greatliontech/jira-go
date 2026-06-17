@@ -139,9 +139,6 @@ func (s *Workflows) GetWorkflowProjectIssueTypeUsagesAll(ctx context.Context, wo
 			if len(resp.IssueTypes.Values) == 0 {
 				return
 			}
-			if resp.IssueTypes == nil {
-				return
-			}
 			if resp.IssueTypes.NextPageToken == "" {
 				return
 			}
@@ -201,9 +198,6 @@ func (s *Workflows) GetProjectUsagesForWorkflowAll(ctx context.Context, workflow
 			if len(resp.Projects.Values) == 0 {
 				return
 			}
-			if resp.Projects == nil {
-				return
-			}
 			if resp.Projects.NextPageToken == "" {
 				return
 			}
@@ -261,9 +255,6 @@ func (s *Workflows) GetWorkflowSchemeUsagesForWorkflowAll(ctx context.Context, w
 				}
 			}
 			if len(resp.WorkflowSchemes.Values) == 0 {
-				return
-			}
-			if resp.WorkflowSchemes == nil {
 				return
 			}
 			if resp.WorkflowSchemes.NextPageToken == "" {

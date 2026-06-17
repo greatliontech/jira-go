@@ -70,7 +70,7 @@ func (s *ProjectProperties) GetProjectProperty(ctx context.Context, projectIDOrK
 // **[Permissions](#permissions) required:** *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg) or *Administer Projects* [project permission](https://confluence.atlassian.com/x/yodKLg) for the project in which the property is created.
 //
 // Required OAuth2 scopes: manage:jira-project
-func (s *ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string, req any) (*any, error) {
+func (s *ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrKey string, propertyKey string, req any) (any, error) {
 	if projectIDOrKey == "" {
 		return nil, errors.New("jira: projectIdOrKey is required")
 	}
@@ -81,7 +81,7 @@ func (s *ProjectProperties) SetProjectProperty(ctx context.Context, projectIDOrK
 	if err := s.t.Do(ctx, http.MethodPut, "rest/api/3/project/"+url.PathEscape(projectIDOrKey)+"/properties/"+url.PathEscape(propertyKey), req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
 // DeleteProjectProperty delete project property
