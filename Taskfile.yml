@@ -14,19 +14,19 @@ tasks:
     silent: true
 
   build:
-    desc: Compile all packages.
+    desc: Compile all packages (library + generator modules).
     cmds:
-      - go build ./...
+      - go build ./... ./cmd/jiragen/...
 
   vet:
-    desc: Run go vet on all packages.
+    desc: Run go vet on all packages (library + generator modules).
     cmds:
-      - go vet ./...
+      - go vet ./... ./cmd/jiragen/...
 
   test:
-    desc: Run all tests with the race detector.
+    desc: Run all tests with the race detector (library + generator modules).
     cmds:
-      - go test -race ./...
+      - go test -race ./... ./cmd/jiragen/...
 
   check:
     desc: Build, vet, and test.

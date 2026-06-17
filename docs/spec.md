@@ -45,39 +45,46 @@ invariants (§7) forbid both finer and coarser projections.`
 
 ## 2. Module layout
 
+Two Go modules in one repository, tied by a `go.work`:
+
+- **Library** (`github.com/greatliontech/jira-go`, repo root) — the generated client, the
+  hand-written runtime, and public helper packages. Its only direct dependency is
+  `golang.org/x/oauth2`.
+- **Generator** (`github.com/greatliontech/jira-go/cmd/jiragen`) — the code generator. Its
+  build-time dependency on `kin-openapi` (and its transitive tree) is isolated in this
+  module so it never reaches library consumers.
+
 ```
 jira-go/
-  go.mod                       module github.com/greatliontech/jira-go
+  go.mod                       library module (deps: golang.org/x/oauth2)
+  go.work                      workspace tying the library + generator modules
   Taskfile.yml                 build / vet / test / gen / specs:*
   .semrel.yaml                 development: true (pre-v1)
   specs/jira-platform.json     vendored OpenAPI document
   specs/VERSION                upstream build id + info.version + sha256
-  docs/spec.md                 this file
-  docs/plan.md                 implementation roadmap (chunks)
-  docs/issues/README.md        deferred-issue index
-  cmd/jiragen/                 the generator (a Go program)
-    main.go                    CLI: flags, wires loader→build→lower→emit
-    loader/                    load + scrub the OpenAPI document
-    ir/                        intermediate representation (no OpenAPI imports)
-    build/                     OpenAPI document → IR
-    lower/                     IR → IR idiomatic passes
-    emit/                      IR → Go source
-    golden/                    pinned public-API snapshots
+  docs/                        spec.md (this file), plan.md, issues/
+  gen_types.go                 GENERATED: all schemas (structs, enums, aliases, unions)
+  gen_<resource>.go            GENERATED: one per tag (resource + methods + iterators)
+  gen_client.go                GENERATED: Client struct + New + resource accessors
+  auth.go options.go errors.go …   hand-written runtime (package jira)
+  doc.go                       package documentation
   internal/core/               Authenticator, APIError, shared runtime types
-  internal/transport/          HTTP transport (both auth modes), encoders, error decode
+  internal/transport/          HTTP transport (auth modes), encoders, error decode
   internal/validate/           pre-flight value checks (required, pattern, bounds)
-  jira/                        GENERATED + hand-written public package (package jira)
-    gen_types.go               all schemas: structs, enums, aliases, unions
-    gen_<resource>.go          one per tag: resource struct + methods + iterators
-    gen_client.go              Client struct + resource accessors
-    client.go                  hand-written: New(), Option, base-URL wiring
-    auth.go                    hand-written: BasicAuth(), OAuth2() constructors
-    doc.go                     package documentation
+  pkg/adf/                      public: typed Atlassian Document Format builder
+  cmd/jiragen/                 GENERATOR MODULE (own go.mod; deps: kin-openapi)
+    go.mod                     module github.com/greatliontech/jira-go/cmd/jiragen
+    main.go                    CLI: flags, wires loader→build→lower→emit
+    loader/ ir/ build/ lower/ emit/    pipeline stages
+    names/                     identifier mapping + initialisms
+    golden/                    pinned public-API snapshot
 ```
 
-Rationale for a `jira/` subpackage (not the module root): ~100 generated files are kept
-out of the repo root; users import `github.com/greatliontech/jira-go/jira` and call
-`jira.New(...)`. `internal/*` is importable by `jira/` because both share the module root.
+The generated client lives at the **module root** (package `jira`): users import
+`github.com/greatliontech/jira-go` and call `jira.New(...)`. `internal/*` is importable
+because it shares the library module root; public helpers go under `pkg/`. The generator
+writes its output into the library but does not import it — it references the runtime
+import paths as strings — so the two modules stay dependency-independent.
 
 ## 3. The generator pipeline
 
