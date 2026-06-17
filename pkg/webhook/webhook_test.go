@@ -102,6 +102,38 @@ func TestVerify(t *testing.T) {
 	if err := Verify(bad, body, secret); !errors.Is(err, ErrInvalidSignature) {
 		t.Errorf("unsupported method: got %v, want ErrInvalidSignature", err)
 	}
+	// Malformed header (no "=").
+	noEq := http.Header{}
+	noEq.Set("X-Hub-Signature", "sha256")
+	if err := Verify(noEq, body, secret); !errors.Is(err, ErrInvalidSignature) {
+		t.Errorf("malformed header: got %v, want ErrInvalidSignature", err)
+	}
+	// Non-hex signature.
+	nonHex := http.Header{}
+	nonHex.Set("X-Hub-Signature", "sha256=zzzz")
+	if err := Verify(nonHex, body, secret); !errors.Is(err, ErrInvalidSignature) {
+		t.Errorf("non-hex signature: got %v, want ErrInvalidSignature", err)
+	}
+}
+
+func TestReadBodyTooLarge(t *testing.T) {
+	big := bytes.Repeat([]byte("a"), 1024)
+	req := httptest.NewRequest(http.MethodPost, "/hook", bytes.NewReader(big))
+	if _, err := ReadLimit(req, "", 512); !errors.Is(err, ErrBodyTooLarge) {
+		t.Errorf("oversized body: got %v, want ErrBodyTooLarge", err)
+	}
+}
+
+func TestReadNoSecretSkipsVerification(t *testing.T) {
+	// No secret + no signature header → parses without verifying.
+	req := httptest.NewRequest(http.MethodPost, "/hook", bytes.NewReader([]byte(samplePayload)))
+	ev, err := Read(req, "")
+	if err != nil {
+		t.Fatalf("Read with empty secret: %v", err)
+	}
+	if ev.WebhookEvent != EventIssueUpdated {
+		t.Errorf("WebhookEvent = %q", ev.WebhookEvent)
+	}
 }
 
 func TestReadVerifiesAndParses(t *testing.T) {

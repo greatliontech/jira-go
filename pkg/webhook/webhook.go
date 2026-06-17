@@ -95,8 +95,9 @@ const (
 )
 
 // Event is a parsed Jira webhook delivery. The embedded objects are kept as
-// raw JSON and decoded on demand by the accessors so a malformed sub-object
-// never fails the whole parse.
+// raw JSON and decoded on demand by the accessors, so a malformed sub-object
+// surfaces as an accessor error rather than failing the whole parse. Always
+// check the accessor error before using the result.
 type Event struct {
 	// Timestamp is the event time in epoch milliseconds.
 	Timestamp int64 `json:"timestamp"`
@@ -148,13 +149,31 @@ func Parse(body []byte) (*Event, error) {
 	return &e, nil
 }
 
-// Read reads, verifies, and parses a webhook request in one call. When secret
-// is non-empty the X-Hub-Signature header is verified against the raw body
-// before parsing; an empty secret skips verification. Read consumes r.Body.
+// DefaultMaxBodyBytes caps the webhook body [Read] buffers. Without a cap a
+// hostile or buggy sender could stream an unbounded body and exhaust memory
+// before the signature is even checked. Jira webhook deliveries are small;
+// 5 MiB is generous. Use [ReadLimit] to choose a different cap.
+const DefaultMaxBodyBytes int64 = 5 << 20
+
+// Read reads, verifies, and parses a webhook request in one call, buffering at
+// most DefaultMaxBodyBytes of the body. See [ReadLimit] for details and to
+// choose the cap.
 func Read(r *http.Request, secret string) (*Event, error) {
-	body, err := io.ReadAll(r.Body)
+	return ReadLimit(r, secret, DefaultMaxBodyBytes)
+}
+
+// ReadLimit is [Read] with an explicit body-size cap in bytes. A body larger
+// than maxBytes is rejected with [ErrBodyTooLarge] before any verification or
+// allocation beyond the cap. When secret is non-empty the X-Hub-Signature
+// header is verified against the raw body before parsing; an empty secret
+// skips verification. ReadLimit consumes r.Body.
+func ReadLimit(r *http.Request, secret string, maxBytes int64) (*Event, error) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("webhook: read body: %w", err)
+	}
+	if int64(len(body)) > maxBytes {
+		return nil, ErrBodyTooLarge
 	}
 	if secret != "" {
 		if err := Verify(r.Header, body, secret); err != nil {
@@ -170,6 +189,8 @@ var (
 	ErrNoSignature = errors.New("webhook: missing X-Hub-Signature header")
 	// ErrInvalidSignature is returned when the signature does not match.
 	ErrInvalidSignature = errors.New("webhook: signature verification failed")
+	// ErrBodyTooLarge is returned when the request body exceeds the cap.
+	ErrBodyTooLarge = errors.New("webhook: body exceeds the size limit")
 )
 
 // Verify checks the X-Hub-Signature HMAC over body using secret. Jira formats

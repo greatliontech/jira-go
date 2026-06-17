@@ -19,11 +19,16 @@ func ExampleRead() {
 		}
 		switch ev.WebhookEvent {
 		case webhook.EventIssueUpdated:
-			issue, _ := ev.Issue()  // *jira.IssueBean
-			cl, _ := ev.Changelog() // *jira.Changelog (the changed fields)
-			fmt.Println("updated", issue.Key, "fields:", len(cl.Items))
+			issue, err := ev.Issue() // *jira.IssueBean
+			if err != nil || issue == nil {
+				return
+			}
+			fmt.Println("updated", issue.Key)
 		case webhook.EventCommentCreated:
-			c, _ := ev.Comment() // *jira.Comment
+			c, err := ev.Comment() // *jira.Comment
+			if err != nil || c == nil {
+				return
+			}
 			fmt.Println("comment on", c.ID)
 		}
 		w.WriteHeader(http.StatusOK)
