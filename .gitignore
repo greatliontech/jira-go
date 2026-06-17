@@ -1,0 +1,10 @@
+# Compiled binaries (e.g. an accidental `go build ./cmd/jiragen` in the repo root)
+/jiragen
+
+# Generator scratch / debug output
+*.bad
+.jiragen-scratch/
+
+# Go test/coverage artifacts
+*.out
+coverage.txt

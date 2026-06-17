@@ -1,0 +1,79 @@
+version: '3'
+
+vars:
+  # Upstream Jira Cloud platform OpenAPI document. The _v query parameter is the
+  # publisher's build id; bump UPSTREAM_V to pull a newer snapshot.
+  UPSTREAM_URL: https://dac-static.atlassian.com/cloud/jira/platform/swagger-v3.v3.json
+  UPSTREAM_V: '1.8516.25'
+  SPEC_FILE: specs/jira-platform.json
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  build:
+    desc: Compile all packages.
+    cmds:
+      - go build ./...
+
+  vet:
+    desc: Run go vet on all packages.
+    cmds:
+      - go vet ./...
+
+  test:
+    desc: Run all tests with the race detector.
+    cmds:
+      - go test -race ./...
+
+  check:
+    desc: Build, vet, and test.
+    cmds:
+      - task: build
+      - task: vet
+      - task: test
+
+  gen:
+    desc: Regenerate the jira package from the vendored spec.
+    cmds:
+      - go run ./cmd/jiragen -spec {{.SPEC_FILE}} -package jira -out jira
+      - go build ./jira/...
+
+  gen:deprecated:
+    desc: Regenerate including deprecated operations.
+    cmds:
+      - go run ./cmd/jiragen -spec {{.SPEC_FILE}} -package jira -out jira -include-deprecated
+      - go build ./jira/...
+
+  specs:update:
+    desc: Fetch the vendored OpenAPI document from the pinned upstream build.
+    cmds:
+      - |
+        set -euo pipefail
+        mkdir -p specs
+        url="{{.UPSTREAM_URL}}?_v={{.UPSTREAM_V}}"
+        echo ">> $url -> {{.SPEC_FILE}}"
+        curl -fsSL "$url" -o {{.SPEC_FILE}}
+        ver=$(jq -r '.info.version' {{.SPEC_FILE}})
+        sum=$(sha256sum {{.SPEC_FILE}} | awk '{print $1}')
+        {
+          echo "upstream_v: {{.UPSTREAM_V}}"
+          echo "info_version: $ver"
+          echo "sha256: $sum"
+        } > specs/VERSION
+        cat specs/VERSION
+
+  specs:check:
+    desc: Verify the vendored spec matches its recorded sha256.
+    cmds:
+      - |
+        set -euo pipefail
+        want=$(awk '/^sha256:/ {print $2}' specs/VERSION)
+        have=$(sha256sum {{.SPEC_FILE}} | awk '{print $1}')
+        if [ "$want" != "$have" ]; then
+          echo "DRIFT: {{.SPEC_FILE}} sha256 $have != recorded $want" >&2
+          exit 1
+        fi
+        echo "OK: {{.SPEC_FILE}} matches recorded sha256"
