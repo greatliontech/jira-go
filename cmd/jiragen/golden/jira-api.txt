@@ -1786,7 +1786,7 @@ func (*WorkflowSchemes) ReadWorkflowSchemes(ctx context.Context, req WorkflowSch
 func (*WorkflowSchemes) SetWorkflowSchemeIssueType(ctx context.Context, id int64, issueType string, req IssueTypeWorkflowMapping) (*WorkflowScheme, error)
 func (*WorkflowSchemes) SwitchWorkflowSchemeForProject(ctx context.Context, req WorkflowSchemeProjectSwitchBean) (*AsyncTask, error)
 func (*WorkflowSchemes) UpdateDefaultWorkflow(ctx context.Context, id int64, req DefaultWorkflow) (*WorkflowScheme, error)
-func (*WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (json.RawMessage, error)
+func (*WorkflowSchemes) UpdateSchemes(ctx context.Context, req WorkflowSchemeUpdateRequest) (*AsyncTask, error)
 func (*WorkflowSchemes) UpdateWorkflowMapping(ctx context.Context, id int64, req IssueTypesWorkflowMapping, opts *UpdateWorkflowMappingParams) (*WorkflowScheme, error)
 func (*WorkflowSchemes) UpdateWorkflowScheme(ctx context.Context, id int64, req WorkflowSchemeInput) (*WorkflowScheme, error)
 func (*WorkflowStatusCategories) GetStatusCategories(ctx context.Context) ([]StatusCategory, error)

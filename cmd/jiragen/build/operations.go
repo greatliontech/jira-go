@@ -418,6 +418,21 @@ func (b *Builder) applyResponse(m *ir.Method, op *openapi3.Operation) {
 	m.HTTPCall.RespKind = ir.RespNone
 }
 
+// asyncIfRedirect models op as a pollable *AsyncTask when it declares a 3xx
+// (Jira's async-task pattern) and claims the response. A formless {}/any 2xx
+// body alongside a 303 See Other is only the "completed synchronously, no
+// task" case (e.g. updateSchemes) and must not shadow the task; the transport
+// (DoLocation) returns an empty Location for the sync 200. Returns true when
+// it claimed the response.
+func (b *Builder) asyncIfRedirect(m *ir.Method, op *openapi3.Operation) bool {
+	if !hasRedirectSuccess(op) {
+		return false
+	}
+	m.Returns = ir.Prim("AsyncTask")
+	m.HTTPCall.RespKind = ir.RespAsyncLocation
+	return true
+}
+
 // hasRedirectSuccess reports whether op declares a 3xx response (and no
 // success it could be modeled from was found earlier) — the async-task shape.
 func hasRedirectSuccess(op *openapi3.Operation) bool {
@@ -442,6 +457,10 @@ func (b *Builder) applyJSONResponse(m *ir.Method, op *openapi3.Operation, mt *op
 		// A fully-open response object resolves to `any`; deliver raw JSON
 		// instead of a stringly-typed any the caller must re-decode.
 		if t.GoExpr() == "any" {
+			// A formless ({}/any) body alongside a 303 is async, not raw data.
+			if b.asyncIfRedirect(m, op) {
+				return
+			}
 			t = ir.Raw("json.RawMessage", "encoding/json")
 		}
 		// Inline-object promotion returns *<Name>; strip the outer pointer
@@ -468,6 +487,10 @@ func (b *Builder) applyJSONResponse(m *ir.Method, op *openapi3.Operation, mt *op
 			m.HTTPCall.RespType = m.Returns
 			return
 		}
+	}
+	// A formless body with a 303 is the async case (see asyncIfRedirect).
+	if b.asyncIfRedirect(m, op) {
+		return
 	}
 	// application/json declared with no usable schema (only an example, as
 	// getBulkScreenTabs does): deliver the raw JSON rather than dropping the

@@ -251,6 +251,24 @@ func TestNoJSONResponseDropped(t *testing.T) {
 	}
 }
 
+// updateSchemes declares an empty {} 200 body ("...successful and there is no
+// asynchronous task") alongside a 303 See Other (its async-task path). The 303
+// must win: the operation is modeled as a pollable *AsyncTask, not a
+// meaningless json.RawMessage. Guards the asyncIfRedirect precedence.
+func TestAsyncRedirectBeatsFormlessBody(t *testing.T) {
+	spec := buildVendored(t)
+	m := methodByName(resourceByName(spec, "WorkflowSchemes"), "UpdateSchemes")
+	if m == nil {
+		t.Fatal("WorkflowSchemes.UpdateSchemes missing")
+	}
+	if m.HTTPCall.RespKind != ir.RespAsyncLocation {
+		t.Errorf("UpdateSchemes RespKind = %v, want RespAsyncLocation (303 must beat the empty {} 200 body)", m.HTTPCall.RespKind)
+	}
+	if m.Returns == nil || m.Returns.GoExpr() != "AsyncTask" {
+		t.Errorf("UpdateSchemes Returns = %v, want AsyncTask", m.Returns)
+	}
+}
+
 func TestSecurityScopesSorted(t *testing.T) {
 	spec := buildVendored(t)
 	m := methodByName(resourceByName(spec, "Issues"), "GetIssue")
