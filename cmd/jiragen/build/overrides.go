@@ -71,6 +71,7 @@ var explicitNoContent = map[string]string{
 	"editTemplate":                                           "template-edit ack",
 	"linkIssues":                                             "issue-link create ack",
 	"removeTemplate":                                         "template-remove ack",
+	"restoreCustomField":                                     "custom-field restore ack (empty body, confirmed live)",
 	"setColumns":                                             "filter-columns set ack",
 	"setCommentProperty":                                     "comment-property set ack",
 	"setDashboardItemProperty":                               "dashboard-item-property set ack",
@@ -80,6 +81,7 @@ var explicitNoContent = map[string]string{
 	"setUserColumns":                                         "user-columns set ack",
 	"setUserProperty":                                        "user-property set ack",
 	"setWorklogProperty":                                     "worklog-property set ack",
+	"trashCustomField":                                       "custom-field trash ack (empty body, confirmed live)",
 	"updateCustomFieldConfiguration":                         "custom-field-config update ack",
 }
 

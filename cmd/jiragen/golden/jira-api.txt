@@ -1258,8 +1258,8 @@ func (*IssueFields) GetProjectFields(ctx context.Context, opts *GetProjectFields
 func (*IssueFields) GetProjectFieldsAll(ctx context.Context, opts *GetProjectFieldsParams) iter.Seq2[ProjectFieldBean, error]
 func (*IssueFields) GetTrashedFieldsPaginated(ctx context.Context, opts *GetTrashedFieldsPaginatedParams) (*PageBeanField, error)
 func (*IssueFields) GetTrashedFieldsPaginatedAll(ctx context.Context, opts *GetTrashedFieldsPaginatedParams) iter.Seq2[Field, error]
-func (*IssueFields) RestoreCustomField(ctx context.Context, id string) (json.RawMessage, error)
-func (*IssueFields) TrashCustomField(ctx context.Context, id string) (json.RawMessage, error)
+func (*IssueFields) RestoreCustomField(ctx context.Context, id string) error
+func (*IssueFields) TrashCustomField(ctx context.Context, id string) error
 func (*IssueFields) UpdateCustomField(ctx context.Context, fieldID string, req UpdateCustomFieldDetails) error
 func (*IssueLinkTypes) CreateIssueLinkType(ctx context.Context, req IssueLinkTypeInput) (*IssueLinkType, error)
 func (*IssueLinkTypes) DeleteIssueLinkType(ctx context.Context, issueLinkTypeID string) error
