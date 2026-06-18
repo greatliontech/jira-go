@@ -12904,6 +12904,24 @@ type PageBeanScreenScheme struct {
 	Values []ScreenScheme `json:"values,omitempty"`
 }
 
+// PageBeanScreenTab a page of screen tabs.
+type PageBeanScreenTab struct {
+	// Whether this is the last page.
+	IsLast bool `json:"isLast,omitempty"`
+
+	// The maximum number of items that could be returned.
+	MaxResults int64 `json:"maxResults,omitempty"`
+
+	// The index of the first item returned.
+	StartAt int64 `json:"startAt,omitempty"`
+
+	// The number of items returned.
+	Total int64 `json:"total,omitempty"`
+
+	// The list of screen tabs.
+	Values []ScreenTab `json:"values,omitempty"`
+}
+
 // PageBeanScreenWithTab a page of items.
 type PageBeanScreenWithTab struct {
 	// Whether this is the last page.
@@ -16477,6 +16495,18 @@ type ScreenSchemePayload struct {
 
 	// Similar to the field layout scheme those mappings allow users to set different screens for different operations: default - always there, applied to all operations that don't have an explicit mapping `create`, `view`, `edit` - specific operations that are available and users can assign a different screen for each one of them https://support.atlassian.com/jira-cloud-administration/docs/manage-screen-schemes/\#Associating-a-screen-with-an-issue-operation
 	Screens map[string]ProjectCreateResourceIdentifier `json:"screens,omitempty"`
+}
+
+// ScreenTab a screen tab returned by getBulkScreenTabs.
+type ScreenTab struct {
+	// The ID of the screen the tab belongs to.
+	ScreenID int64 `json:"screenId,omitempty"`
+
+	// The ID of the tab.
+	TabID int64 `json:"tabId,omitempty"`
+
+	// The name of the tab.
+	TabName string `json:"tabName,omitempty"`
 }
 
 // ScreenTypes the IDs of the screens for the screen types of the screen scheme.

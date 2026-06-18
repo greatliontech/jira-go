@@ -56,6 +56,9 @@ var explicitBinaryStreams = map[string]string{
 // against the live API. Without this they would fall back to json.RawMessage.
 var explicitTypedResponses = map[string]string{
 	"editIssue": "IssueBean", // returns the issue when returnIssue=true
+	// PageBeanScreenTab is synthesized in synthesize.go (the spec gives only
+	// an example); typing the response here lets pagination detect it.
+	"getBulkScreenTabs": "PageBeanScreenTab",
 }
 
 // explicitNoContent lists operations whose untyped {} 2xx body is an empty

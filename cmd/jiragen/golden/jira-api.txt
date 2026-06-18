@@ -1626,7 +1626,8 @@ func (*ScreenTabFields) RemoveScreenTabField(ctx context.Context, screenID int64
 func (*ScreenTabs) AddScreenTab(ctx context.Context, screenID int64, req ScreenableTabInput) (*ScreenableTab, error)
 func (*ScreenTabs) DeleteScreenTab(ctx context.Context, screenID int64, tabID int64) error
 func (*ScreenTabs) GetAllScreenTabs(ctx context.Context, screenID int64, opts *GetAllScreenTabsParams) ([]ScreenableTab, error)
-func (*ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (json.RawMessage, error)
+func (*ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (*PageBeanScreenTab, error)
+func (*ScreenTabs) GetBulkScreenTabsAll(ctx context.Context, opts *GetBulkScreenTabsParams) iter.Seq2[ScreenTab, error]
 func (*ScreenTabs) MoveScreenTab(ctx context.Context, screenID int64, tabID int64, pos int32) error
 func (*ScreenTabs) RenameScreenTab(ctx context.Context, screenID int64, tabID int64, req ScreenableTabInput) (*ScreenableTab, error)
 func (*Screens) AddFieldToDefaultScreen(ctx context.Context, fieldID string) error
@@ -2888,6 +2889,7 @@ type PageBeanProjectDetails
 type PageBeanResolutionJSONBean
 type PageBeanScreen
 type PageBeanScreenScheme
+type PageBeanScreenTab
 type PageBeanScreenWithTab
 type PageBeanSecurityLevel
 type PageBeanSecurityLevelMember
@@ -3106,6 +3108,7 @@ type ScreenSchemeID
 type ScreenSchemePayload
 type ScreenSchemes
 type ScreenSchemesOrderBy
+type ScreenTab
 type ScreenTabFields
 type ScreenTabs
 type ScreenTypes

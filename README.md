@@ -8,7 +8,7 @@ the surface is Go-idiomatic rather than a mechanical transliteration. The genera
 [`cmd/jiragen`](cmd/jiragen); the hand-written runtime lives in [`internal/`](internal/);
 public helper packages (e.g. ADF) live under [`pkg/`](pkg/).
 
-Coverage: all 99 API tags — **583 methods**, **1438 types**, **74 auto-pagination iterators**.
+Coverage: all 99 API tags — **583 methods**, **1440 types**, **75 auto-pagination iterators**.
 
 ## Install
 

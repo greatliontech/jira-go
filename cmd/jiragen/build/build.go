@@ -34,6 +34,13 @@ type Config struct {
 // (method vs method, enum const vs enum const) are resolved by the
 // lower/names pass that runs after build.
 func FromOpenAPI(doc *openapi3.T, cfg Config) (*ir.Spec, error) {
+	// Augment with response schemas the spec omits (see synthesize.go) before
+	// any names are reserved or types walked, so they flow through unchanged.
+	// The input document is not mutated.
+	doc, err := withSynthesizedSchemas(doc)
+	if err != nil {
+		return nil, err
+	}
 	b := &Builder{
 		doc:            doc,
 		cfg:            cfg,

@@ -4,8 +4,8 @@ package jira
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"iter"
 	"net/http"
 	"strconv"
 
@@ -26,16 +26,55 @@ type ScreenTabs struct {
 //   - *Administer Jira* [global permission](https://confluence.atlassian.com/x/x4dKLg).
 //
 // Required OAuth2 scopes: manage:jira-project
-func (s *ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (json.RawMessage, error) {
+func (s *ScreenTabs) GetBulkScreenTabs(ctx context.Context, opts *GetBulkScreenTabsParams) (*PageBeanScreenTab, error) {
 	path := "rest/api/3/screens/tabs"
 	if q := opts.encode().Encode(); q != "" {
 		path += "?" + q
 	}
-	var out json.RawMessage
+	var out PageBeanScreenTab
 	if err := s.t.Do(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return nil, err
 	}
-	return out, nil
+	return &out, nil
+}
+
+// GetBulkScreenTabsAll iterates every page of GetBulkScreenTabs, yielding one ScreenTab per step.
+// Break out of the range loop to stop early.
+func (s *ScreenTabs) GetBulkScreenTabsAll(ctx context.Context, opts *GetBulkScreenTabsParams) iter.Seq2[ScreenTab, error] {
+	return func(yield func(ScreenTab, error) bool) {
+		var p GetBulkScreenTabsParams
+		if opts != nil {
+			p = *opts
+		}
+		for {
+			if err := ctx.Err(); err != nil {
+				var zero ScreenTab
+				yield(zero, err)
+				return
+			}
+			resp, err := s.GetBulkScreenTabs(ctx, &p)
+			if err != nil {
+				var zero ScreenTab
+				yield(zero, err)
+				return
+			}
+			for _, it := range resp.Values {
+				if !yield(it, nil) {
+					return
+				}
+			}
+			if len(resp.Values) == 0 {
+				return
+			}
+			if resp.IsLast {
+				return
+			}
+			if int64(p.StartAt)+int64(len(resp.Values)) >= int64(resp.Total) {
+				return
+			}
+			p.StartAt += int64(len(resp.Values))
+		}
+	}
 }
 
 // GetAllScreenTabs get all screen tabs

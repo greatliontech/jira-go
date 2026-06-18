@@ -269,6 +269,28 @@ func TestAsyncRedirectBeatsFormlessBody(t *testing.T) {
 	}
 }
 
+// getBulkScreenTabs has no machine-readable response schema in the spec (only
+// an example), so its real shape — an offset PageBean of screen tabs — is
+// injected as PageBeanScreenTab in synthesize.go. The injected schema must
+// flow through both type generation and pagination detection: the method
+// returns *PageBeanScreenTab and auto-paginates, yielding ScreenTab.
+func TestSynthesizedScreenTabPaginates(t *testing.T) {
+	spec := buildVendored(t)
+	m := methodByName(resourceByName(spec, "ScreenTabs"), "GetBulkScreenTabs")
+	if m == nil {
+		t.Fatal("ScreenTabs.GetBulkScreenTabs missing")
+	}
+	if m.Returns == nil || m.Returns.GoExpr() != "PageBeanScreenTab" {
+		t.Errorf("GetBulkScreenTabs Returns = %v, want PageBeanScreenTab", m.Returns)
+	}
+	if m.Pagination == nil || m.Pagination.Shape != ir.PaginationOffset {
+		t.Fatalf("GetBulkScreenTabs pagination = %v, want offset", m.Pagination)
+	}
+	if m.Pagination.ItemType == nil || m.Pagination.ItemType.GoExpr() != "ScreenTab" {
+		t.Errorf("GetBulkScreenTabs item type = %v, want ScreenTab", m.Pagination.ItemType)
+	}
+}
+
 func TestSecurityScopesSorted(t *testing.T) {
 	spec := buildVendored(t)
 	m := methodByName(resourceByName(spec, "Issues"), "GetIssue")
